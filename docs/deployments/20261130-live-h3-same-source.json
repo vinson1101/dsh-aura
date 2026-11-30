@@ -1,0 +1,98 @@
+{
+  "deployment_id": "20261130-live-h3-same-source",
+  "time": "2026-11-30T23:35:54.152623+08:00",
+  "上线版本": "c470e6a8e81b91d49ee1531093148d19dcc3f03e",
+  "上线原因": "User supplied H3 same-source listening/speaking isolated test",
+  "base": "26dc69c7e456e210d8dda0ab3b965db1c8d4f6ba",
+  "source": "/Users/vinson/Projects/local/dsh-aura-continuous-stream-20261130",
+  "branch": "codex/continuous-stream-test",
+  "packaged_status": "clean",
+  "pushed": false,
+  "release": "/home/ubuntuli/hh/aura-quicktalk-integration-20261124/releases/live-c470e6a",
+  "pid": 695502,
+  "artifact_sha256": "6e182aec81283a334fc6656a1fb0386a326bbf22ef89faa62cc4e884f164eb74",
+  "input_sha256": "50179654b34196db888574e749f3a31a57d72a3b9e416ce16177b731c56b7be1",
+  "listening_sha256": "6b0c7cd3c2ec290b5f280cba045f18e20bd77b7b4e931732d4f1028e234668eb",
+  "speaking_sha256": "a4e7995b7c7fec77a9229581d991aacba4dd5e4f78794c8fad82186f9b169916",
+  "config": {
+    "startup": "start-test.sh",
+    "formal_template": "Cue 91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc unchanged",
+    "live_port": 18766,
+    "formal_port": 18765,
+    "preview": 62504,
+    "fps": 25,
+    "resolution": [
+      768,
+      976
+    ],
+    "listening_seconds": 3,
+    "speech_seconds": 10.12,
+    "model": "existing QuickTalk shared weights; CPU template caches",
+    "dependencies": "existing opentalking .venv unchanged"
+  },
+  "checks": {
+    "live_tests": 6,
+    "syntax": "passed",
+    "browser": "transport-check-passed",
+    "errors": [],
+    "last_stats": {
+      "at": 63196.199999809265,
+      "tracks": [
+        {
+          "kind": "audio",
+          "packetsLost": 0,
+          "jitter": 0.004,
+          "jitterBufferDelay": 260899.2,
+          "jitterBufferEmittedCount": 2144640
+        },
+        {
+          "kind": "video",
+          "framesDecoded": 1117,
+          "framesDropped": 0,
+          "packetsLost": 0,
+          "jitter": 0.007,
+          "jitterBufferDelay": 97.966639,
+          "jitterBufferEmittedCount": 1117
+        }
+      ]
+    },
+    "health": {
+      "ready": true,
+      "version": "quicktalk-v3",
+      "parts": true,
+      "cpuThreads": 8,
+      "engineSha256": "46d2dd557603e64e44b609935699f8ce2f24706486c931bccae3095d750ac6a8",
+      "sourceSha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc",
+      "live": {
+        "ready": true,
+        "version": "quicktalk-live-v1",
+        "fps": 25,
+        "templateFrames": 75,
+        "sourceSha256": "6b0c7cd3c2ec290b5f280cba045f18e20bd77b7b4e931732d4f1028e234668eb",
+        "speechTemplateFrames": 253,
+        "speechTemplateFps": 25,
+        "speechSourceSha256": "a4e7995b7c7fec77a9229581d991aacba4dd5e4f78794c8fad82186f9b169916"
+      }
+    },
+    "stalls": 1,
+    "normal_entry_exit_pose_error": 0,
+    "recording": "/Users/vinson/Projects/local/aura-h3-same-source-20261130/H3同底片-聆听回答打断实测.mp4"
+  },
+  "headroom": {
+    "disk": "90%,95GB free; existing small-test authorization",
+    "vllm": "1439740 30602MiB unchanged"
+  },
+  "rollback": "Stop only PID695502 after matching release/tools cwd; restart previous live-a7d0a53 with prior start configuration and unchanged Cue formal template. Artifacts retained.",
+  "deviations": [
+    "Closest GPU golden path follows restart due limited VRAM; staged browser acceptance pending. Local Python lacks aiohttp, six tests passed in remote existing environment.",
+    "First browser connection attempted before template initialization completed and failed; reloaded and reran successfully."
+  ],
+  "status": "isolated deployed and transport verified; visual limitations documented; user acceptance pending",
+  "limitations": [
+    "Interrupt still has visible arms-down to bent-arm pose jump; frame review confirms.",
+    "Normal end returns to matching listening phase; arbitrary duration/interrupt not guaranteed seamless.",
+    "Original clip body rise and arm movement retained; no new media generation.",
+    "Preview uses fixed 22-second audio, no ASR/LLM. Local listening toggle not tested in this run; RTC remains receiving so no resource savings measured.",
+    "Raw audio track recording cannot prove speaker mute timing; browser mute/pause event recorded."
+  ]
+}
