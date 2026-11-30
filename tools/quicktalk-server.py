@@ -3,6 +3,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 import hashlib
 import hmac
@@ -530,7 +531,7 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def load_worker(args):
+def load_worker(args, live=None):
     import random
 
     os.environ["HF_HUB_OFFLINE"] = "1"
@@ -540,7 +541,12 @@ def load_worker(args):
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     import numpy as np
     import torch
-    from opentalking.models.quicktalk import runtime, runtime_v2
+    if (Path(__file__).resolve().parent / "runtime" / "runtime.py").is_file():
+        from runtime import runtime, runtime_v2
+    elif args.live_port is not None:
+        raise RuntimeError("QuickTalk live requires the isolated CPU template cache runtime")
+    else:
+        from opentalking.models.quicktalk import runtime, runtime_v2
 
     random.seed(0)
     np.random.seed(0)
@@ -581,6 +587,7 @@ def load_worker(args):
             asset_root=args.asset_root, template_video=args.template, face_cache_dir=args.cache_dir,
             batch_size=1, device="cuda:0", hubert_device="cpu", model_backend="pth",
         )
+        live_worker = live.load_live_template(worker, args.live_template) if live is not None else None
     finally:
         runtime_v2.FaceDetector = detector
     worker.cpu_threads = torch.get_num_threads()
@@ -591,7 +598,7 @@ def load_worker(args):
         *(path for path in sorted(worker.v2.aux_root.rglob("*.onnx")) if path.is_file()),
     ]
     engine_hash = hashlib.sha256("".join(sha256(path) for path in inputs).encode()).hexdigest()
-    return worker, engine_hash
+    return worker, live_worker, engine_hash
 
 
 def main():
@@ -600,7 +607,13 @@ def main():
         parser.add_argument(f"--{option}", required=True, type=Path)
     parser.add_argument("--port", default=18765, type=int)
     parser.add_argument("--cpu-threads", default=4, type=int, help="CPU threads for HuBERT inference (default: 4)")
+    parser.add_argument("--live-port", type=int, help="optional loopback WebRTC signaling port (e.g. 18766)")
+    parser.add_argument("--live-template", type=Path, help="quiet template used for continuous WebRTC")
     args = parser.parse_args()
+    if (args.live_port is None) != (args.live_template is None):
+        parser.error("--live-port and --live-template must be provided together")
+    if args.live_port is not None and not (1 <= args.live_port <= 65535 and args.live_port != args.port):
+        parser.error("--live-port must be a valid port distinct from --port")
     if args.cpu_threads < 1:
         parser.error("--cpu-threads must be positive")
 
@@ -613,7 +626,12 @@ def main():
     if not (args.asset_root / "checkpoints").is_dir() and (args.asset_root / "hdModule").is_dir():
         args.asset_root /= "hdModule"
     source_hash = sha256(args.template)
-    worker, engine_hash = load_worker(args)
+    live = None
+    if args.live_port is not None:
+        from importlib import import_module
+
+        live = import_module("quicktalk-live")
+    worker, live_worker, engine_hash = load_worker(args, live)
     health = {
         "ready": True,
         "version": "quicktalk-v3",
@@ -624,11 +642,30 @@ def main():
     }
     args.work_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="quicktalk-", dir=args.work_dir) as directory:
-        def stream(audio, output, cancelled, publish):
-            return render_fragments(worker, audio, output, cancelled, publish)
+        model_lock = threading.Lock() if args.live_port is not None else nullcontext()
 
-        with Server(args.port, Path(directory), token, health, worker.render, render_stream=stream) as server:
+        def render(audio, output, cancelled):
+            with model_lock:
+                return worker.render(audio, output, cancelled)
+
+        def stream(audio, output, cancelled, publish):
+            with model_lock:
+                check_cancelled(cancelled)
+                return render_fragments(worker, audio, output, cancelled, publish)
+
+        live_service = nullcontext()
+        if live_worker is not None:
+            live_health = {
+                "ready": True, "version": "quicktalk-live-v1", "fps": live.FPS,
+                "templateFrames": len(live_worker.frames), "sourceSha256": sha256(args.live_template),
+            }
+            health["live"] = live_health
+            live_service = live.serve(args.live_port, token, live_worker, model_lock, live_health)
+
+        with live_service, Server(args.port, Path(directory), token, health, render, render_stream=stream) as server:
             signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown, daemon=True).start())
+            if args.live_port is not None:
+                print(f"QuickTalk live ready on 127.0.0.1:{args.live_port}", flush=True)
             print(f"QuickTalk ready on 127.0.0.1:{server.server_port}", flush=True)
             try:
                 server.serve_forever()
