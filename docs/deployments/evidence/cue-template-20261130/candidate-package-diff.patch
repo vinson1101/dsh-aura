@@ -1,0 +1,84 @@
+commit 7cadd55f8096b1276c610fe42f74762e06863542
+Author:     vinson1101 <vinson1101@users.noreply.github.com>
+AuthorDate: Mon Nov 30 11:03:36 2026 +0800
+Commit:     vinson1101 <vinson1101@users.noreply.github.com>
+CommitDate: Mon Nov 30 11:03:36 2026 +0800
+
+    cue: approve Cue quiet portrait as QuickTalk speaking plate (0.35.4-visual.7-cue-r1)
+
+diff --git a/client.js b/client.js
+index fa61e70..40f62de 100644
+--- a/client.js
++++ b/client.js
+@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
+   factory(require) {
+     // Each replacement needs its own scope. A top-level const breaks the next
+     // classic-script load with a global lexical redeclaration error.
+-    const AURA_VERSION = '0.35.4-visual.6';
++    const AURA_VERSION = '0.35.4-visual.7-cue-r1';
+     diag('factory');
+     /* A reload replaces this module but not the running audio graph: stop the
+      * capture the previous instance left holding the microphone. */
+diff --git a/index.js b/index.js
+index 752dde1..c4c2644 100644
+--- a/index.js
++++ b/index.js
+@@ -419,8 +419,8 @@ export function apply(ctx, config = {}) {
+   });
+   ctx.effect(() => () => { void visual.dispose(); }, 'dsh-aura: local visual lifecycle');
+   const { enabled: visualEnabled, provider } = visualOptions;
+-  installVisualSettings(ctx, { instance, enabled: visualEnabled, provider, version: '0.35.4-visual.6' });
+-  void append(JSON.stringify({ stage: 'visual_backend', v: '0.35.4-visual.6',
++  installVisualSettings(ctx, { instance, enabled: visualEnabled, provider, version: '0.35.4-visual.7-cue-r1' });
++  void append(JSON.stringify({ stage: 'visual_backend', v: '0.35.4-visual.7-cue-r1',
+     at: Date.now(), enabled: visualEnabled, provider }));
+   const visualApi = audioRoute(async (req, res, cancelled) => {
+     res.setHeader('cache-control', 'no-store');
+diff --git a/package.json b/package.json
+index 8b7c55d..44791e8 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dsh-aura",
+-  "version": "0.35.4-visual.6",
++  "version": "0.35.4-visual.7-cue-r1",
+   "description": "A voice companion for DeepSeek Harness: responsive conversation and independently managed tasks, with natural interruption that leaves work running.",
+   "license": "MIT",
+   "author": "vinson1101",
+diff --git a/test/visual-response.test.mjs b/test/visual-response.test.mjs
+index 4ab7674..f20a2cb 100644
+--- a/test/visual-response.test.mjs
++++ b/test/visual-response.test.mjs
+@@ -354,7 +354,7 @@ try {
+     { index: 0, startSeconds: 0, durationSeconds: 1 }, { index: 1, startSeconds: 1, durationSeconds: 2 },
+     { index: 2, startSeconds: 3, durationSeconds: 1 },
+   ];
+-  const approvedSource = '620d5586a80d6507a996eae9913933b103d3154ebbb49ecef90ecf839ea7e97f';
++  const approvedSource = '91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc';
+   const server = createServer(async (req, res) => {
+     calls.push({ method: req.method, url: req.url, auth: req.headers.authorization });
+     if (req.url === '/health') {
+diff --git a/visual-response.js b/visual-response.js
+index 3ce2591..ec903bc 100644
+--- a/visual-response.js
++++ b/visual-response.js
+@@ -18,6 +18,9 @@ import { textSegments } from './tts.js';
+ 
+ const SOURCE = fileURLToPath(new URL('./assets/previews/短发直播测试/Wan讲话-背景单独校正/Wan讲话底片-定妆棚景-10秒无声.mp4', import.meta.url));
+ const SOURCE_SHA256 = '620d5586a80d6507a996eae9913933b103d3154ebbb49ecef90ecf839ea7e97f';
++// The formal QuickTalk speaking plate is the user-supplied Cue quiet portrait;
++// the local LatentSync fallback keeps its approved Wan base.
++const QUICKTALK_SOURCE_SHA256 = '91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc';
+ const WRAPPER = fileURLToPath(new URL('./tools/latentsync-response.py', import.meta.url));
+ const ADAPTER = fileURLToPath(import.meta.url);
+ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+@@ -278,7 +281,7 @@ export function createVisualResponse({ config, tts, instance, connection, diagno
+         || typeof info.engineSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(info.engineSha256)) {
+         throw new Error('QuickTalk is unavailable or missing its model identity');
+       }
+-      if (info.sourceSha256 !== SOURCE_SHA256) throw new Error('QuickTalk is using an unapproved Wan source');
++      if (info.sourceSha256 !== QUICKTALK_SOURCE_SHA256) throw new Error('QuickTalk is using an unapproved Wan source');
+       job.quickTalkStreaming = cfg.quickTalkStreaming && info.parts === true;
+       return { source: info.sourceSha256, engine: info.engineSha256 };
+     }

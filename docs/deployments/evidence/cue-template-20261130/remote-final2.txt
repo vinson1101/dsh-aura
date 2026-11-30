@@ -1,0 +1,16 @@
+=== last starts
+17:v3_template_cache=miss face_detect_seconds=27.198 frames=253
+19:QuickTalk ready on 127.0.0.1:18765
+27:v3_template_cache=hit frames=253 path=/home/ubuntuli/hh/aura-quicktalk-test-20261124/cache/face_7bea9a73695c37d9cdb62d99.npz
+29:QuickTalk ready on 127.0.0.1:18765
+64:v3_template_cache=hit frames=252 path=/home/ubuntuli/hh/aura-quicktalk-test-20261124/cache/face_eecf11b82c7a81aa648d2241.npz
+66:QuickTalk ready on 127.0.0.1:18765
+=== jobs dir
+total 12
+drwx------ 3 ubuntuli ubuntuli 4096 Nov 30 03:07 .
+drwxrwxr-x 3 ubuntuli ubuntuli 4096 Nov 30 03:06 ..
+drwx------ 2 ubuntuli ubuntuli 4096 Nov 30 03:07 quicktalk-25ophz6c
+=== final health-ish
+    PID     ELAPSED
+ 291849       01:24
+/dev/mapper/ubuntu--vg-ubuntu--lv  914G  781G   95G  90% /

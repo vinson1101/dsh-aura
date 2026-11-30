@@ -1,0 +1,107 @@
+{
+  "id": "7dfa678b-4d10-49fd-8f5d-07f0196c6974",
+  "audio": "/Users/vinson/Projects/local/aura-cue-template-20261130/cue-test.wav",
+  "first_part_ready_seconds": 1.9070574580000001,
+  "wall_seconds": 2.237675958,
+  "final": {
+    "state": "ready",
+    "initReady": true,
+    "parts": [
+      {
+        "index": 0,
+        "startSeconds": 0.0,
+        "durationSeconds": 1.0
+      },
+      {
+        "index": 1,
+        "startSeconds": 1.0,
+        "durationSeconds": 0.6
+      }
+    ],
+    "metrics": {
+      "frames": 40,
+      "sourceFps": 25.0,
+      "streamFps": 25,
+      "firstFrameSeconds": 1.3862476670183241,
+      "frameGenerationSeconds": 1.5695727721322328,
+      "renderFps": 25.484641878478058,
+      "encodingSeconds": 0.037659469759091735,
+      "audioFeatureSeconds": 0.14302250696346164,
+      "firstPartSeconds": 1.6722427420318127,
+      "muxSeconds": 0.06373898102901876
+    }
+  },
+  "events": [
+    {
+      "seconds": 0.26723716599999997,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 0.6180172500000001,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 0.926086708,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 1.236140083,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 1.586152083,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 1.9070574580000001,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        }
+      ]
+    },
+    {
+      "seconds": 2.237658166,
+      "state": "ready",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 0.6
+        }
+      ],
+      "metrics": {
+        "frames": 40,
+        "sourceFps": 25.0,
+        "streamFps": 25,
+        "firstFrameSeconds": 1.3862476670183241,
+        "frameGenerationSeconds": 1.5695727721322328,
+        "renderFps": 25.484641878478058,
+        "encodingSeconds": 0.037659469759091735,
+        "audioFeatureSeconds": 0.14302250696346164,
+        "firstPartSeconds": 1.6722427420318127,
+        "muxSeconds": 0.06373898102901876
+      }
+    }
+  ]
+}

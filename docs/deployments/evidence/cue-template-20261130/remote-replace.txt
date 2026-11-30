@@ -1,0 +1,24 @@
+=== df before bytes
+/dev/mapper/ubuntu--vg-ubuntu--lv 980666998784 837935398912 101743562752  90% /
+/dev/mapper/ubuntu--vg-ubuntu--lv  914G  781G   95G  90% /
+=== cache before
+49556048	/home/ubuntuli/hh/aura-quicktalk-test-20261124/cache
+total 48396
+-rw-rw-r-- 1 ubuntuli ubuntuli 49556048 Nov 24 04:57 face_eecf11b82c7a81aa648d2241.npz
+=== cache after move
+total 8
+drwxrwxr-x 2 ubuntuli ubuntuli 4096 Nov 30 03:04 .
+drwxrwxr-x 4 ubuntuli ubuntuli 4096 Nov 30 03:04 ..
+0	/home/ubuntuli/hh/aura-quicktalk-test-20261124/cache
+49556048	/home/ubuntuli/hh/aura-quicktalk-test-20261124/cache-backup-wan-620d
+=== atomic replace
+91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc  /home/ubuntuli/hh/aura-quicktalk-test-20261124/base.mp4
+620d5586a80d6507a996eae9913933b103d3154ebbb49ecef90ecf839ea7e97f  /home/ubuntuli/hh/aura-quicktalk-test-20261124/base.wan-620d.mp4
+-rw-rw-r-- 1 ubuntuli ubuntuli 1976230 Nov 30 03:04 /home/ubuntuli/hh/aura-quicktalk-test-20261124/base.mp4
+-rw-r--r-- 1 ubuntuli ubuntuli 3721974 Nov 24 04:56 /home/ubuntuli/hh/aura-quicktalk-test-20261124/base.wan-620d.mp4
+=== df after replacement
+/dev/mapper/ubuntu--vg-ubuntu--lv 980666998784 837931679744 101747281920  90% /
+/dev/mapper/ubuntu--vg-ubuntu--lv  914G  781G   95G  90% /
+=== gpu before stop
+1439740, 30602 MiB
+278986, 1372 MiB

@@ -1,0 +1,40 @@
+QuickTalk ready on 127.0.0.1:18765
+QuickTalk render failed (RuntimeError)
+QuickTalk render failed (RuntimeError)
+/home/ubuntuli/hh/opentalking-main/opentalking/models/quicktalk/runtime_v2.py:215: UserWarning: 'torch.load' received a zip file that looks like a TorchScript archive dispatching to 'torch.jit.load' (call 'torch.jit.load' directly to silence this warning)
+  model = torch.load(pth_path, map_location=device, weights_only=False)
+Some weights of the model checkpoint at /home/ubuntuli/hh/digital-human/models/quicktalk/checkpoints/chinese-hubert-large were not used when initializing HubertModel: ['feature_extractor.conv_layers.0.conv.bias', 'feature_extractor.conv_layers.1.conv.bias', 'feature_extractor.conv_layers.2.conv.bias', 'feature_extractor.conv_layers.3.conv.bias', 'feature_extractor.conv_layers.4.conv.bias', 'feature_extractor.conv_layers.5.conv.bias', 'feature_extractor.conv_layers.6.conv.bias', 'lm_head.bias', 'lm_head.weight']
+- This IS expected if you are initializing HubertModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing HubertModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+v3_template_cache=hit frames=253 path=/home/ubuntuli/hh/aura-quicktalk-test-20261124/cache/face_7bea9a73695c37d9cdb62d99.npz
+v3_restore_context_seconds=1.500 frames=253
+QuickTalk ready on 127.0.0.1:18765
+Traceback (most recent call last):
+  File "/home/ubuntuli/hh/aura-quicktalk-integration-20261124/quicktalk-server.py", line 311, in run_job
+    self.render(audio_path, output_path, job.cancelled)
+  File "/home/ubuntuli/hh/aura-quicktalk-integration-20261124/quicktalk-server.py", line 573, in render
+    self.generate_video_from_wav(audio, output)
+  File "/home/ubuntuli/hh/opentalking-main/opentalking/models/quicktalk/runtime.py", line 548, in generate_video_from_wav
+    return self._generate_video_from_wav_ffmpeg_pipe(audio_path, output_path, video_codec, ffmpeg_preset, ffmpeg_tune, crf)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntuli/hh/opentalking-main/opentalking/models/quicktalk/runtime.py", line 635, in _generate_video_from_wav_ffmpeg_pipe
+    for frame in self.generate_frames_from_reps(reps):
+  File "/home/ubuntuli/hh/aura-quicktalk-integration-20261124/quicktalk-server.py", line 563, in generate_frames_from_reps
+    for frame in super().generate_frames_from_reps(reps, state=state):
+  File "/home/ubuntuli/hh/opentalking-main/opentalking/models/quicktalk/runtime.py", line 532, in generate_frames_from_reps
+    yield self.fast_restore_img(context, patch_t)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntuli/hh/opentalking-main/opentalking/models/quicktalk/runtime.py", line 457, in fast_restore_img
+    inv_face = warp_affine(
+               ^^^^^^^^^^^^
+  File "/home/ubuntuli/hh/opentalking-main/.venv/lib/python3.11/site-packages/kornia/geometry/transform/imgwarp.py", line 214, in warp_affine
+    dst_norm_trans_src_norm: torch.Tensor = normalize_homography(M_3x3, (H, W), dsize)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntuli/hh/opentalking-main/.venv/lib/python3.11/site-packages/kornia/geometry/conversions.py", line 1091, in normalize_homography
+    src_pix_trans_src_norm = _torch_inverse_cast(src_norm_trans_src_pix)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntuli/hh/opentalking-main/.venv/lib/python3.11/site-packages/kornia/core/utils.py", line 142, in _torch_inverse_cast
+    return torch.linalg.inv(input.to(dtype)).to(input.dtype)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: cusolver error: CUSOLVER_STATUS_INTERNAL_ERROR, when calling `cusolverDnCreate(handle)`. If you keep seeing this error, you may use `torch.backends.cuda.preferred_linalg_library()` to try linear algebra operators with other supported backends. See https://pytorch.org/docs/stable/backends.html#torch.backends.cuda.preferred_linalg_library
+QuickTalk render failed (RuntimeError: cusolver error: CUSOLVER_STATUS_INTERNAL_ERROR, when calling `cusolverDnCreate(handle)`. If you keep seeing this error, you may use `torch.backends.cuda.preferred_linalg_library()` to try linear algebra operators with other supported backends. See https://pytorch.org/docs/stable/backends.html#torch.backends.cuda.preferred_linalg_library)

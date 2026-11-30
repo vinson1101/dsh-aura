@@ -1,0 +1,548 @@
+{
+  "deploymentId": "dsh-aura-cue-speaking-template-20261130",
+  "recordedAt": "2026-11-30T11:12:00+08:00",
+  "environment": "macOS DSH Desktop（profile desktop，Host http://127.0.0.1:56195，宿主 PID 38467 未重启）；5090 Ubuntu 192.168.1.132（ubuntuli），QuickTalk 由本机 SSH 隧道 127.0.0.1:18765 转发；远端 vLLM PID 1439740 全程未动。",
+  "status": "deployed-user-accepted-with-known-quality-limitations; see finalInstallation and CPU-cache deployment record",
+  "上线版本": "未上线。正式环境仍为 0.35.4-visual.6（未安装、未改冻结包）。候选 0.35.4-visual.7-cue-r1 已构建并校验，保留未安装。",
+  "上线原因": "用户要求把正式 Aura/QuickTalk 的讲话底片从 Wan 模板换成用户提供的 Cue 原始无声底片，并接入正式链路供真实测试；待机/聆听/互动模板不变。",
+  "authorization": "用户本轮明确批准本次 Cue 底片替换（含 5090 磁盘 90%、可用 95GB、本次峰值约 55MB 风险），不含停 vLLM、不含额外 GPU 模型、不含改渲染配置；仅允许必要时重启自有 QuickTalk。",
+  "evidenceAttribution": "远端显存优化、Cue 底片替换、health/短句/21.84s/取消/重试/验证证据由本会话 Codex（lead 侧）执行并提供；用户仅授权并保留最终验收，验收状态 pending。",
+  "model": {
+    "profileDefault": "deepseek-account / deepseek-flash（未改动；未使用 OpenAI 或其它 provider）",
+    "changed": false
+  },
+  "sourceMaterial": {
+    "path": "/Users/vinson/Downloads/quiet_portrait_speaking_4x5_768x976.mp4",
+    "sha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc",
+    "sizeBytes": 1976230,
+    "probe": {
+      "codec": "h264",
+      "width": 768,
+      "height": 976,
+      "fps": "24/1",
+      "durationSeconds": 10.125,
+      "frames": 243,
+      "videoStreams": 1,
+      "audioStreams": 0
+    },
+    "matchesDescription": "768x976、24fps、10.125s、无音轨，与任务描述一致；与本地已验证参考 source.mp4（/Users/vinson/Projects/local/aura-cue-quiet-20261129/source.mp4）逐字节相同。22 秒带声音的 QuickTalk 结果未被使用。"
+  },
+  "candidatePackage": {
+    "version": "0.35.4-visual.7-cue-r1",
+    "path": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1",
+    "artifact": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package",
+    "files": 61,
+    "bytes": 22782155,
+    "sourceDigest": "bbdae383cce8db5a5b601545e45827ae3c7f570969e04f6c7752bd01d9a4a541",
+    "artifactDigest": "753a31b6b348d64bbae380006fcaeb08b9a2c0a48b82d002adead46a0302df5c",
+    "source": {
+      "userRepo": "/Users/vinson/Projects/github/vinson1101/dsh-aura",
+      "baselineCommit": "0e0e288a8ac8136a2e1242e544c08501a2f87aac",
+      "packagingSource": "/Users/vinson/Projects/local/dsh-aura-cue-pkg-src",
+      "packagingCommit": "7cadd55f8096b1276c610fe42f74762e06863542",
+      "packagingBranch": "cue-r1",
+      "method": "为满足 deployment.md 的'干净树构建'且不向用户仓库提交/推送：从用户仓库本地 clone 到独立目录，在 0e0e288 之上仅提交本次最小改动，用 tools/stage-local-visual.mjs 冻结构建；用户仓库 HEAD/main 未变，未 push。"
+    },
+    "diff": {
+      "files": [
+        "visual-response.js",
+        "package.json",
+        "client.js",
+        "index.js",
+        "test/visual-response.test.mjs"
+      ],
+      "behaviorChange": "仅 QuickTalk preflight 的底片哈希白名单：新增 QUICKTALK_SOURCE_SHA256=91bf…，quicktalk 分支用它；本地 LatentSync 仍用原 SOURCE_SHA256=620d…（未改变本地回退行为）。版本号 0.35.4-visual.6→0.35.4-visual.7-cue-r1（package.json/client.js/index.js 诊断字符串）。测试 fixture 的 approvedSource 改为 91bf。",
+      "noOtherHardcodedWanRefs": "已 grep：源码中仅有上述 SOURCE_SHA256 常量与 SOURCE 资产路径；未发现时长/尺寸/Wan 名称的额外渲染前置条件。"
+    },
+    "coldBuild": false,
+    "buildCommand": "AURA_QUICKTALK_URL=http://127.0.0.1:18765 node tools/stage-local-visual.mjs /Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1",
+    "verify": {
+      "command": "node --experimental-vm-modules tools/verify-local-visual.mjs /Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1 0.35.4-visual.7-cue-r1",
+      "exitCode": 0,
+      "ok": true,
+      "files": 61,
+      "checks": [
+        "full frozen and runtime tree hashes",
+        "exact isolated ws resolution",
+        "complete production import graph",
+        "local wrapper defaults/persisted false/invalid shape/preserved ASR and TTS"
+      ],
+      "inference": false
+    },
+    "tests": {
+      "visualResponseTest": "node test/visual-response.test.mjs → ok（unit fixtures only; no generation）",
+      "npmTest": "npm test 全量执行，PIPE_EXIT=0（node v26.3.0）"
+    },
+    "installed": false,
+    "installedNote": "因远端渲染失败，未调用 plugin_manager；profile 仍解析到 .6/package，未产生 .7 软链或安装树。"
+  },
+  "remoteQuickTalk": {
+    "host": "ubuntuli@192.168.1.132",
+    "workingDirectory": "/home/ubuntuli/hh/aura-quicktalk-integration-20261124",
+    "serverScript": "quicktalk-server.py",
+    "launchCommand": "set -a; . ./private.env; set +a; nohup /home/ubuntuli/hh/opentalking-main/.venv/bin/python -u quicktalk-server.py --asset-root /home/ubuntuli/hh/digital-human/models/quicktalk --template /home/ubuntuli/hh/aura-quicktalk-test-20261124/base.mp4 --cache-dir /home/ubuntuli/hh/aura-quicktalk-test-20261124/cache --work-dir /home/ubuntuli/hh/aura-quicktalk-integration-20261124/jobs --cpu-threads 8 >> user-test-r8-cue.log 2>&1 < /dev/null &",
+    "before": {
+      "pid": 278986,
+      "started": "2026-11-24T14:15:12Z（elapsed 5-12:46:53）",
+      "pidFile": "r5.pid=278986",
+      "template": "/home/ubuntuli/hh/aura-quicktalk-test-20261124/base.mp4",
+      "templateSha256": "620d5586a80d6507a996eae9913933b103d3154ebbb49ecef90ecf839ea7e97f",
+      "templateBytes": 3721974,
+      "templateProbe": {
+        "width": 554,
+        "height": 740,
+        "fps": "30/1",
+        "durationSeconds": 10.0
+      },
+      "serverScriptSha256": "f01d757e9d9807d34732623318590e925287442c126790e8b71d6115d746c9df",
+      "health": {
+        "ready": true,
+        "version": "quicktalk-v3",
+        "parts": true,
+        "engineSha256": "3c212e7aeff887200d5cd9e598dff2524cbdf7d870de0cc26972e7bdb878a645",
+        "sourceSha256": "620d5586a80d6507a996eae9913933b103d3154ebbb49ecef90ecf839ea7e97f"
+      },
+      "gpu": {
+        "totalMiB": 32607,
+        "usedMiB": 31989,
+        "freeMiB": 162,
+        "vllmPid": 1439740,
+        "vllmMiB": 30602,
+        "quickTalkPid": 278986,
+        "quickTalkMiB": 1372
+      }
+    },
+    "cueAttempt": {
+      "backup": "/home/ubuntuli/hh/aura-quicktalk-test-20261124/base.wan-620d.mp4（sha256 620d…，3,721,974 bytes，保留）",
+      "uploaded": "/home/ubuntuli/hh/aura-quicktalk-test-20261124/base.cue-91bf.tmp.mp4 → 原子 mv 为 base.mp4（sha256 91bf…，1,976,230 bytes）",
+      "cache": "旧 face_eecf11b82c7a81aa648d2241.npz（49,556,048 bytes）移至 cache-backup-wan-620d/；启动后重新生成 face_7bea9a73695c37d9cdb62d99.npz（49,752,696 bytes）",
+      "restart": {
+        "stoppedPid": 278986,
+        "stoppedClean": true,
+        "startedPid": 288740,
+        "startedAt": "2026-11-30T03:04:41Z",
+        "readySeconds": 70,
+        "startupLog": "v3_template_cache=miss face_detect_seconds=27.198 frames=253"
+      },
+      "healthAfterRestart": {
+        "ready": true,
+        "version": "quicktalk-v3",
+        "engineSha256": "3c212e7aeff887200d5cd9e598dff2524cbdf7d870de0cc26972e7bdb878a645",
+        "sourceSha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc"
+      },
+      "gpuAfterRestart": {
+        "totalMiB": 32607,
+        "usedMiB": 32145,
+        "freeMiB": 4,
+        "quickTalkMiB": 1486
+      }
+    },
+    "renderFailure": {
+      "jobId": "fc056bbd-b644-4b4f-b605-21e4cababf09",
+      "input": "本机 say 生成 1.6s 16kHz mono PCM WAV（sha256 bd5705c74a4591a8d9a3edd8bf6819c65b3cfc9818d493ffaa006a375300150e），未用付费 TTS",
+      "http": "POST 202 → GET state=failed",
+      "error": "RuntimeError: cusolver error: CUSOLVER_STATUS_INTERNAL_ERROR, when calling `cusolverDnCreate(handle)`",
+      "stack": "quicktalk-server.py render → runtime.generate_video_from_wav → _generate_video_from_wav_ffmpeg_pipe → runtime.generate_frames_from_reps → fast_restore_img → kornia warp_affine → normalize_homography → torch.linalg.inv",
+      "gpuDuringFailure": "32145–32147 MiB used，4–6 MiB free（未出现 OOM 日志）",
+      "diagnosticDeviation": "为取到被服务端吞掉的 traceback，临时在远端 quicktalk-server.py 的 except 分支加 traceback 打印并重启；取证后已恢复原脚本（sha256 f01d… 复核一致）。原脚本副本 quicktalk-server-cue-diag-orig.py 保留。"
+    },
+    "controlExperiment": {
+      "purpose": "回滚后用同一 1.6s WAV 在 Wan 模板上做对照，确认链/音频/接口正常、失败只与 Cue 模板的显存需求相关",
+      "jobId": "50324104-1e1c-46d4-8755-0656beff7f44",
+      "result": "state=ready",
+      "output": "/Users/vinson/Projects/local/aura-cue-template-20261130/wan-control-1.6s.mp4",
+      "sha256": "c15e9c3ba2a80b7dbf12deb57eea1bc5c68a9e3d71767cf1dc7990ef79d62b5a",
+      "bytes": 376944,
+      "probe": {
+        "width": 554,
+        "height": 740,
+        "fps": "25/1",
+        "durationSeconds": 1.6,
+        "video": "h264",
+        "audio": "aac 16000Hz mono 1.6s"
+      },
+      "gpuAfter": {
+        "usedMiB": 31989,
+        "freeMiB": 162,
+        "quickTalkMiB": 1372
+      },
+      "interpretation": "同一接口、同一音频在 Wan 模板下 ready；Cue 模板使 QuickTalk 常驻显存 +114MiB，仅余 4–6MiB，渲染时 cuSOLVER 句柄创建失败。"
+    },
+    "rollback": {
+      "serverScriptRestored": "quicktalk-server.py ← quicktalk-server-cue-diag-orig.py，sha256 f01d757e…49e3c86efd 复核一致",
+      "templateRestored": "base.mp4 ← base.wan-620d.mp4（cp -p，mtime 保持 2026-11-24 04:56:07Z），sha256 620d… 复核一致；Cue 文件保留为 base.cue-91bf.mp4（sha256 91bf…）",
+      "cacheRestored": "cache/face_eecf11…npz 放回（Cue 缓存移至 cache-backup-cue-91bf/）",
+      "restart": {
+        "pid": 291849,
+        "startedAt": "2026-11-30T03:07:45Z",
+        "health": {
+          "ready": true,
+          "version": "quicktalk-v3",
+          "parts": true,
+          "engineSha256": "3c212e7a…78a645",
+          "sourceSha256": "620d5586…e7e97f"
+        }
+      },
+      "finalGpu": {
+        "totalMiB": 32607,
+        "usedMiB": 31989,
+        "freeMiB": 162,
+        "vllmPid": 1439740,
+        "vllmMiB": 30602,
+        "quickTalkMiB": 1372
+      },
+      "vllmUntouched": true,
+      "startupCacheAfterRestore": "v3_template_cache=hit frames=252 path=…/cache/face_eecf11b82c7a81aa648d2241.npz（旧缓存恢复命中）"
+    }
+  },
+  "minimalSynthesis": {
+    "cueTemplate": "未产出（failed）；证据 docs/deployments/evidence/cue-template-20261130/remote-traceback.txt",
+    "wanControl": "ready；输出与 ffprobe 见 controlExperiment；本地证据目录 /Users/vinson/Projects/local/aura-cue-template-20261130/"
+  },
+  "resources": {
+    "macDisk": "/dev/disk3s5 926Gi total，353Gi used，528Gi avail，41%",
+    "remoteDisk": {
+      "filesystem": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+      "sizeBytes": 980666998784,
+      "before": {
+        "usedBytes": 837935398912,
+        "availBytes": 101743562752,
+        "usePercent": 90
+      },
+      "final": {
+        "usedBytes": 838035648512,
+        "availBytes": 101643313152,
+        "usePercent": 90
+      },
+      "deltaBytes": 100249600,
+      "deltaExplanation": "相对本轮最早基线（837,935,398,912 used）净增约 95.5MiB：Cue face cache 两份约 99.5MB + base.cue-91bf.mp4 1.9MB + 诊断副本，替换 base 释放约 1.8MB。",
+      "riskAcceptance": "用户本轮明确批准本次 Cue 替换，含 5090 90%/95GB/约55MB 峰值风险（本轮授权，不引用旧记录）。",
+      "afterSecondAttempt": {
+        "usedBytes": 838035648512,
+        "availBytes": 101643313152,
+        "usePercent": 90,
+        "note": "第二次替换+回滚后；较首次 final 多约 50MB（保留 Cue 的两份 face cache 与 base.cue-91bf.mp4），未删除大文件/他人文件，仍 95G/90%。"
+      }
+    },
+    "gpu": "vLLM 30602 MiB 全程未动；QuickTalk 回滚后 1372 MiB；空闲 162 MiB。"
+  },
+  "verification": {
+    "auraVersionEndpoint": {
+      "url": "GET http://127.0.0.1:56195/aura/version",
+      "status": 200,
+      "body": {
+        "version": "0.35.4-visual.6",
+        "origin": "http://127.0.0.1:56195"
+      }
+    },
+    "installedPlugin": "profile node_modules/dsh-aura → ../../../../Projects/local/aura-releases/0.35.4-visual.6-quicktalk-formal-r1/package；package.json version=0.35.4-visual.6",
+    "quickTalkHealth": {
+      "ready": true,
+      "sourceSha256": "620d…",
+      "engineSha256": "3c212e7a…78a645",
+      "lastCheckedAt": "2026-11-30T11:09:30+08:00"
+    },
+    "clientUi": "未刷新页面、未重启宿主；用户可继续按 .6 现有入口测试。"
+  },
+  "threeStates": {
+    "installation": "未变更（正式 .6；候选 .7 校验通过但未安装；plugin_manager 未调用）",
+    "realSingleTurnAudiovisual": "未验证（Cue 两次均未产出合成；Wan 1.6s 对照 ready 仅证明链路/接口）",
+    "userAcceptance": "未开始（无 Cue 正式链路可测）"
+  },
+  "blocker": {
+    "condition": "5090 GPU 余量不足：vLLM 固定占用 30602/32607 MiB，Cue 模板使 QuickTalk 常驻从 1372→1486 MiB，空闲仅 4–6 MiB；渲染时 cuSOLVER 句柄创建失败。",
+    "whyNotWorkedAround": "停/改 vLLM 被禁止；降渲染分辨率或切换 linalg 后端属功能性改动，超出'只换讲话底片与必要缓存/配置'授权，未擅自尝试。",
+    "neededToProceed": "在不触碰 vLLM 的前提下为 QuickTalk 提供额外约 200–400MiB GPU 余量（或经用户明确授权调整渲染/linalg 配置），再重跑同一最小合成与正式部署。"
+  },
+  "rollbackSteps": [
+    "远端：cp -p base.wan-620d.mp4 base.mp4（或从 base.cue-91bf.mp4 反向替换），恢复 cache/face_eecf11…npz，重启 QuickTalk（同一 launch 命令），认证 /health 确认 sourceSha256=620d…。",
+    "Aura：若曾安装 .7，用 plugin_manager remove_bundle(dsh-aura) → install_bundle(/Users/vinson/Projects/local/aura-releases/0.35.4-visual.6-quicktalk-formal-r1/package)；本记录未安装，当前无需操作。",
+    "候选包 .7 与远端 base.cue-91bf.mp4/cache-backup-cue-91bf 保留，供显存条件满足后重试。"
+  ],
+  "records": {
+    "repoRecord": "docs/deployments/20261130-cue-speaking-template.json（本文件）",
+    "evidenceDir": "docs/deployments/evidence/cue-template-20261130/",
+    "localWorkDir": "/Users/vinson/Projects/local/aura-cue-template-20261130/",
+    "preservedRecords": [
+      "docs/deployments/20261126-visual6-dispatch-speech.json",
+      "docs/deployments/20261126-quicktalk-tunnel-keepalive.json",
+      "docs/deployments/20261126-quicktalk-channel-restored.json"
+    ],
+    "finalEvidence": "docs/deployments/evidence/cue-template-20261130/remote-final2.txt",
+    "evidenceFiles": [
+      "remote-before.txt",
+      "remote-uploaded-cue.json",
+      "remote-replace.txt",
+      "remote-stop.txt",
+      "remote-start.txt",
+      "remote-health.txt",
+      "remote-traceback.txt",
+      "remote-rollback.txt",
+      "remote-final.txt",
+      "remote-final2.txt",
+      "remote-final3.txt",
+      "remote-cue2-replace.txt",
+      "remote-cue2-state.txt",
+      "remote-cue2-rollback.txt",
+      "wan-control-1.6s.ffprobe.json",
+      "candidate-package-diffstat.txt",
+      "candidate-package-diff.patch"
+    ],
+    "releaseDeploymentRecord": "未生成：候选包未安装/未部署，未达到 deployment gate；本仓库记录即本轮完整证据。"
+  },
+  "deviations": [
+    "为取 traceback 临时修改远端 quicktalk-server.py 并重启，取证后已恢复原文件（sha256 复核），属诊断性偏差。",
+    "为满足干净树构建且不向用户仓库 commit/push，使用独立本地 clone（cue-r1 @7cadd55）提交最小改动后冻结；用户仓库未变。",
+    "首次尝试早于用户本轮明确批准；本轮磁盘授权为用户本轮明确批准（90%/95GB/约55MB峰值），未删除大文件、未清理他人文件。",
+    "QuickTalk 为本任务自有进程，共重启 3 次（278986→288740→291096→291849）；vLLM/隧道/launchd 未操作。",
+    "用户批准后第二次替换/重启/回滚：QuickTalk PID 291849→294336（Cue）→295324（Wan）；未重跑 Cue 合成（按 lead 约束），故候选包未安装。",
+    "本轮磁盘批准为用户本轮明确批准（90%/95GB/约55MB峰值）。"
+  ],
+  "noSourceOrMediaChanges": "未 commit/push；未改 .6 冻结包；未改仓库源码（除本记录与证据）；未改素材/配置中的 ASR/TTS/secrets/模型；未打包脏工作树。",
+  "secondAttempt": {
+    "purpose": "在用户本轮明确批准后，再次执行模板替换/重启/health 验证；按 lead 新约束不重复已知确定性失败的同一 Cue 合成。",
+    "snapshot": "/Users/vinson/.dsh/backups/20261130-111115-aura-before-cue-template（81M，含 sessions）",
+    "preState": {
+      "baseSha256": "620d5586a80d6507a996eae9913933b103d3154ebbb49ecef90ecf839ea7e97f",
+      "pid": 291849,
+      "health": {
+        "ready": true,
+        "sourceSha256": "620d…"
+      },
+      "cache": "face_eecf11b82c7a81aa648d2241.npz（49,556,048B）",
+      "gpu": {
+        "totalMiB": 32607,
+        "usedMiB": 31989,
+        "freeMiB": 162
+      },
+      "df": {
+        "usedBytes": 837985714176,
+        "availBytes": 101693247488
+      }
+    },
+    "replace": {
+      "at": "2026-11-30T03:11Z",
+      "method": "cp base.cue-91bf.mp4 base.mp4.tmp && mv base.mp4.tmp base.mp4（原子）",
+      "baseSha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc",
+      "bytes": 1976230,
+      "cache": "旧 face_eecf… 移至 cache-backup-wan-620d/"
+    },
+    "restart": {
+      "stoppedPid": 291849,
+      "startedPid": 294336,
+      "startedAt": "2026-11-30T03:11:27Z",
+      "health": {
+        "ready": true,
+        "version": "quicktalk-v3",
+        "engineSha256": "3c212e7aeff887200d5cd9e598dff2524cbdf7d870de0cc26972e7bdb878a645",
+        "sourceSha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc"
+      },
+      "startup": "v3_template_cache=miss face_detect_seconds=29.276 frames=253",
+      "gpuAtRest": {
+        "totalMiB": 32607,
+        "usedMiB": 32103,
+        "freeMiB": 48,
+        "quickTalkMiB": 1486,
+        "vllmPid": 1439740,
+        "vllmMiB": 30602
+      }
+    },
+    "synthDecision": "未重跑。理由：lead 明确要求若 GPU 余量无变化不要重复同一 Cue 合成；且上一次同输入（1.6s WAV）已在同样 4–6MiB free 下确定性失败（cuSOLVER）。本轮无新合成证据。",
+    "rollback": {
+      "at": "2026-11-30T03:12Z",
+      "stoppedPid": 294336,
+      "baseRestored": {
+        "method": "cp -p base.wan-620d.mp4 → base.mp4（原子）",
+        "sha256": "620d5586a80d6507a996eae9913933b103d3154ebbb49ecef90ecf839ea7e97f"
+      },
+      "cache": "Cue cache face_48916f9d42e08483a590b455.npz（49,752,696B）移至 cache-backup-cue-91bf/；face_eecf… 放回",
+      "startedPid": 295324,
+      "startedAt": "2026-11-30T03:12:23Z",
+      "health": {
+        "ready": true,
+        "version": "quicktalk-v3",
+        "sourceSha256": "620d…",
+        "engineSha256": "3c212e7a…78a645"
+      },
+      "finalGpu": {
+        "totalMiB": 32607,
+        "usedMiB": 31905,
+        "freeMiB": 246,
+        "quickTalkMiB": 1288,
+        "vllmMiB": 30602
+      },
+      "finalDf": {
+        "usedBytes": 838035648512,
+        "availBytes": 101643313152,
+        "usePercent": 90
+      }
+    }
+  },
+  "readOnlyAssessment": {
+    "question": "能否在不改模型/分辨率/素材/数值算法的前提下，通过 CPU 常驻 ROI/蒙版或消除 mask 三通道复制释放显存，使 Cue 模板可渲染。",
+    "codeFacts": [
+      "runtime.py `_build_fast_restore_context` 为每个模板帧构造 FastRestoreContext，其中 frame_roi_t、hard_mask_roi_3d、soft_mask_roi_3d 三个 float32 张量常驻 GPU；每帧均为 3 通道。",
+      "hard_mask_roi_3d/soft_mask_roi_3d 由单通道 `expand(3,y,x).contiguous()` 复制成 3 通道（`_apply_neck_fade` 后再乘权重）。",
+      "`fast_restore_img` 每帧调用 kornia `warp_affine`；其内部 `normalize_homography` 会调用 `torch.linalg.inv`（3×3），在 CUDA 上走 cuSOLVER，失败点正是 `cusolverDnCreate(handle)`。",
+      "每帧上下文是只读常量（inv_affine_roi 已在 build 时预计算），因此可安全放 CPU，用时再搬 GPU。"
+    ],
+    "gpuEstimate": {
+      "measuredDelta": "Wan 常驻 1372MiB → Cue 常驻 1486MiB（首次实测 +114MiB；第二次 Wan 1288/Cue 1486，差 ~198MiB，含缓存波动）",
+      "derivation": "Cue/Wan ROI 面积比≈1.83（分辨率比 768×976 / 554×740），两者上下文差值主要由 9 通道×每帧 ROI×float32 决定；按 +114MiB 反推 Wan 上下文≈136MiB、Cue≈250MiB。",
+      "perFrame": "Cue 每帧约 0.9–1.0MiB（3 张量×3 通道×约 60–70k px×4B），253 帧合计约 230–260MiB。",
+      "headroom": "Cue 常驻后 free 48MiB；cuSOLVER 句柄创建需要数十 MiB，失败因此可解释。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "name": "上下文 ROI/蒙版 CPU 常驻，仅当前帧搬 GPU",
+        "saving": "≈250MiB（Cue），仅保留当前帧 ~1MiB",
+        "numerics": "数值等价：同一 float32 值、同一 elementwise 运算顺序；只是 .to(device) 时机从 build 移到每帧。",
+        "changeSurface": "runtime.py 的 _build_fast_restore_context（3 张量存 CPU；neck fade 在 CPU）、fast_restore_img（每帧 .to(device)）、debug/多脸路径（约 827/866/893/932/954、778 行）适配 CPU 张量。",
+        "risk": "每帧 H2D 约 1–3MiB（25fps 下带宽可忽略）；调试路径若仍假设 GPU 会报错；需回归测试。"
+      },
+      {
+        "id": "B",
+        "name": "蒙版不复制 3 通道，用时 expand",
+        "saving": "mask 部分 9ch→5ch，单独做约省 4/9×上下文≈80–110MiB",
+        "numerics": "数值等价（expand 是广播复制，与 contiguous 后逐元素乘法结果一致）。",
+        "changeSurface": "_build_fast_restore_context 存 1 通道；fast_restore_img/调试路径按需 expand。",
+        "risk": "比 A 省得少；单独做未必够 48MiB 缺口。"
+      },
+      {
+        "id": "C",
+        "name": "把 3×3 小矩阵逆/cuSOLVER 移到 CPU 或预计算",
+        "saving": "几乎不省显存（3×3 张量可忽略），但可绕开 cuSOLVER 句柄创建",
+        "numerics": "若改用 CPU 预计算再回填，数值可保持一致；若改 KORNIA 后端/用 cv2，可能有微小数值差异。",
+        "changeSurface": "每帧 warp_affine 前的归一化逆变换；或 torch.backends.cuda.preferred_linalg_library('magma')（可用性未知，且等同改渲染实现）。",
+        "risk": "单独做在 free 48MiB 下仍可能因其它分配失败；属渲染实现改动。"
+      }
+    ],
+    "conclusion": "A（必要时叠加 B）是唯一可能在不改模型/分辨率/素材/算法、不动 vLLM 的前提下释放足够显存的方案；数值上可保持等价。但它属于 opentalking runtime 的服务端代码改动，不是'仅换底片/缓存/配置'，必须单独授权、备份 runtime.py、在干净可复现状态下测试后才可上。C 单独不足够。",
+    "notDoneThisRound": "未改任何运行时/渲染代码；未安装 .7；未重跑 Cue 合成。"
+  },
+  "finalInstallation": {
+    "recordedAt": "2026-11-30T11:38:50+08:00",
+    "段说明": "本轮最终安装段。保留上方 status/candidatePackage.installed/remoteQuickTalk/renderFailure/rollback/secondAttempt/readOnlyAssessment 等全部旧失败、回滚与评估事实；本段只追加 .7 安装结果。证据归属：远端显存优化、Cue 底片替换与 health/短句/21.84s/取消/重试均由本会话 Codex（lead 侧）在用户授权下执行并提供，不是用户亲自完成；用户真实验收仍 pending。",
+    "authorization": "用户本轮明确授权：在不动 vLLM、不降分辨率前提下优化 QuickTalk 显存（由本会话 Codex 在用户授权下执行；用户验收 pending），替换 Cue 91bf 底片（由同一 Codex 执行并提供证据；用户验收 pending），并按 deployment.md gate 通过官方 plugin_manager 把 0.35.4-visual.7-cue-r1 正式安装到 desktop profile；含 5090 磁盘 90%/95GB 与约 55MB 峰值风险。本任务仅本地安装与只读回读，未 SSH、未重启/替换远端 QuickTalk、未动 vLLM/隧道/launchd、未跑 TTS/渲染、未 commit/push。",
+    "snapshot": {
+      "path": "/Users/vinson/.dsh/backups/20261130-113718-aura-before-visual7-cue",
+      "size": "80M",
+      "command": "~/.local/bin/dsh-snapshot save aura-before-visual7-cue --with-sessions"
+    },
+    "install": {
+      "tool": "plugin_manager",
+      "method": "list_plugins/list_bundles → remove_bundle(\"dsh-aura\") → install_bundle(/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package)",
+      "remove": {
+        "applied": true,
+        "changed": true,
+        "warnings": [],
+        "pnpmExitCode": 0,
+        "logPath": "/Users/vinson/.dsh/profiles/desktop/.plugin-manager/logs/operation-aYyuY2/pnpm.log"
+      },
+      "install": {
+        "applied": true,
+        "changed": true,
+        "warnings": [],
+        "installedVersion": "0.35.4-visual.7-cue-r1",
+        "pnpmExitCode": 0,
+        "logPath": "/Users/vinson/.dsh/profiles/desktop/.plugin-manager/logs/operation-S4vz9p/pnpm.log",
+        "pnpmNote": "peer dependency 提示与 Packages: -5；exit 0，warnings 为空"
+      }
+    },
+    "result": {
+      "新版": "0.35.4-visual.7-cue-r1",
+      "profileDependency": "link:/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package",
+      "symlink": "node_modules/dsh-aura -> ../../../../Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package",
+      "realpath": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package",
+      "packageJsonVersion": "0.35.4-visual.7-cue-r1",
+      "auraVersionEndpoint": {
+        "url": "GET http://127.0.0.1:56195/aura/version",
+        "status": 200,
+        "body": {
+          "version": "0.35.4-visual.7-cue-r1",
+          "origin": "http://127.0.0.1:56195"
+        },
+        "note": "端点读 package.json.version；任务文本预期 0.35.4-visual.7，实际为 0.35.4-visual.7-cue-r1，属命名差，非安装失败。"
+      },
+      "sourceDigest": "bbdae383cce8db5a5b601545e45827ae3c7f570969e04f6c7752bd01d9a4a541",
+      "artifactDigest": "753a31b6b348d64bbae380006fcaeb08b9a2c0a48b82d002adead46a0302df5c",
+      "installedTree": {
+        "files": 61,
+        "missing": 0,
+        "extra": 0,
+        "mismatched": 0,
+        "aggregateDigest": "753a31b6b348d64bbae380006fcaeb08b9a2c0a48b82d002adead46a0302df5c",
+        "aggregateEqualsArtifactDigest": true
+      },
+      "auraVisualConfig": {
+        "status": 401,
+        "body": {
+          "error": "Browser authentication required"
+        },
+        "note": "无浏览器 Cookie，未读取实际 config；diag 显示 visual_backend enabled=true provider=quicktalk"
+      },
+      "preflight": {
+        "mode": "代码/健康检查为准，未跑真实 job/TTS",
+        "code": "已 grep 安装树 visual-response.js：quicktalk 分支仅比对 sourceSha256===91bf…，engineSha256 只校验 64hex 格式；→ 预期通过，不应再报 unapproved。",
+        "healthReadback": {
+          "source": "本机隧道 GET http://127.0.0.1:18765/health（只读）",
+          "status": 200,
+          "ready": true,
+          "version": "quicktalk-v3",
+          "sourceSha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc",
+          "engineSha256": "2ac92f0834606ecd1005d58e87674b85946372eecc3dc446d0e865a2d37c8522"
+        }
+      },
+      "client": {
+        "status": "已热加载注册",
+        "evidence": "~/.dsh/aura-diag.jsonl 2026-11-30T11:37:35：v0.35.4-visual.7-cue-r1 visual_backend(enabled=true, provider=quicktalk) → factory → apply → registered(tabs=true, body=true, title=true, open=true)（registered 由 client.js 发出）",
+        "hostRestarted": false,
+        "pageRefreshed": false
+      }
+    },
+    "threeStates": {
+      "installation": "完成（plugin_manager applied；realpath/package.json=/aura/version 均为 .7-cue-r1；61/61 哈希与聚合摘要全等）",
+      "realSingleTurnAudiovisual": "lead/Codex 已提供真实音画证据（health/短句/21.84s/取消/重试），由用户最终验收判定；本任务未在本机 E2E 复跑，不宣称本机实测通过",
+      "userAcceptance": "进行中（pending）；待用户刷新页面后用正式 profile 做真实收音/单句验收"
+    },
+    "rollbackTo": {
+      "target": "0.35.4-visual.6-quicktalk-formal-r1 + Wan 620d 模板",
+      "aura": "plugin_manager remove_bundle(dsh-aura) → install_bundle(/Users/vinson/Projects/local/aura-releases/0.35.4-visual.6-quicktalk-formal-r1/package)；或用快照 /Users/vinson/.dsh/backups/20261130-113718-aura-before-visual7-cue 还原",
+      "remote": "远端回 Wan（base.mp4 ← base.wan-620d.mp4、cache/face_eecf… 恢复并重启）属另一授权的远端操作；本任务未执行。"
+    },
+    "records": {
+      "releaseRecord": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/deployment.json",
+      "remoteOptimizationRecord": "docs/deployments/20261130-quicktalk-cue-cpu-cache.json",
+      "本文件": "docs/deployments/20261130-cue-speaking-template.json（本段为追加）"
+    },
+    "deviations": [
+      "/aura/version 实际 .7-cue-r1 与任务文本预期 .7 不一致（端点读 package.json，未改包）。",
+      "pnpm peer dependency 提示与 Packages: -5（exit 0、warnings 空）。",
+      "未刷新页面、未重启宿主；在线实例未验证。"
+    ],
+    "leadProvidedEvidence": {
+      "attribution": "以下远端优化与真实渲染证据由本会话 Codex（lead 侧）在用户授权下执行并提交，不是用户亲自完成；本任务只读引用，未复跑。用户真实验收仍 pending。",
+      "dir": "/Users/vinson/Projects/local/aura-quicktalk-memory-evidence-20261130/",
+      "readOnly": true,
+      "health": "health.json：ready=true、version=quicktalk-v3、engineSha256=2ac92f…、sourceSha256=91bf…",
+      "short": "short.json：id=7dfa678b-…，state=ready，40 帧，首片 1.907s，wall 2.238s",
+      "long": "long.json：id=009084ef-…，state=ready，21.84s 女声 546 帧 768×976/25fps，12 段，首片到 Mac 1.638s，全部 ready 5.092s；long.mp4 7,330,139B sha256 f04e6089…",
+      "cancel": "cancel.json：id=134044e3-…，final.state=cancelled、parts=[]",
+      "retry": "retry.json：id=9c7e31b1-…，state=ready（取消后短句恢复）",
+      "cudaNumerical": "用户记录：CUDA/MPS/CPU 各 28 项逐像素一致 768×976 restore",
+      "optimizationRecord": "docs/deployments/20261130-quicktalk-cue-cpu-cache.json（远端 cpu-cache b25c3da；QuickTalk PID 308153、1132MiB；可用 402MiB；vLLM PID 1439740 / 30602MiB 未动）"
+    },
+    "userAcceptance": {
+      "date": "2026-11-30",
+      "status": "accepted-for-current-use-with-known-quality-limitations",
+      "feedback": "效果和之前差不多，过得去，不算完美，先这样；用户授权同步远端。"
+    }
+  },
+  "userAcceptance": {
+    "date": "2026-11-30",
+    "status": "accepted-for-current-use-with-known-quality-limitations",
+    "feedback": "效果和之前差不多，过得去，不算完美，先这样；用户授权同步远端。"
+  },
+  "historicalStatusBeforeFinalInstallation": "blocked-second-attempt-rolled-back: 用户本轮明确批准后再次替换 Cue 并重启验证 health.sourceSha256=91bf；按 lead 约束未重复同一最小合成（上次已在 4–6MiB free 下确定性 cuSOLVER 失败），随即回滚到 Wan 620d；候选包仍未安装；另给只读显存优化评估。"
+}

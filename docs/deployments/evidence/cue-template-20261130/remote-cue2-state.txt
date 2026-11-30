@@ -1,0 +1,18 @@
+=== cue-state gpu
+32607 MiB, 32103 MiB, 48 MiB
+1439740, 30602 MiB
+294336, 1486 MiB
+=== cue-state pid
+294336
+ 294336 Mon Nov 30 03:11:27 2026
+=== cue-state cache
+total 48588
+-rw-rw-r-- 1 ubuntuli ubuntuli 49752696 Nov 30 03:11 face_48916f9d42e08483a590b455.npz
+49752696	/home/ubuntuli/hh/aura-quicktalk-test-20261124/cache
+=== cue-state df
+/dev/mapper/ubuntu--vg-ubuntu--lv 980666998784 838033797120 101645164544  90% /
+/dev/mapper/ubuntu--vg-ubuntu--lv  914G  781G   95G  90% /
+=== cue-state log
+66:QuickTalk ready on 127.0.0.1:18765
+83:v3_template_cache=miss face_detect_seconds=29.276 frames=253
+85:QuickTalk ready on 127.0.0.1:18765

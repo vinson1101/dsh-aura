@@ -1,0 +1,85 @@
+--- a/runtime/runtime.py
++++ b/runtime/runtime.py
+@@ -356,7 +356,8 @@
+         inv_affine_roi = inv_affine.clone()
+         inv_affine_roi[:, 0, 2] -= x0
+         inv_affine_roi[:, 1, 2] -= y0
+-        frame_roi_t = torch.from_numpy(frame[y0:y1, x0:x1]).to(device=device, dtype=output_dtype).permute(2, 0, 1).contiguous()
++        # Keep large template ROIs on the host and transfer only the active frame.
++        frame_roi_t = torch.from_numpy(frame[y0:y1, x0:x1]).to(dtype=output_dtype).permute(2, 0, 1).contiguous()
+         return FastRestoreContext(
+             frame=frame,
+             face=face,
+@@ -366,8 +367,8 @@
+             roi=(x0, y0, x1, y1),
+             inv_affine_roi=inv_affine_roi.to(dtype=output_dtype),
+             frame_roi_t=frame_roi_t,
+-            hard_mask_roi_3d=hard_mask_roi_3d.to(dtype=output_dtype),
+-            soft_mask_roi_3d=soft_mask_roi_3d.to(dtype=output_dtype),
++            hard_mask_roi_3d=hard_mask_roi_3d.to(dtype=output_dtype).cpu(),
++            soft_mask_roi_3d=soft_mask_roi_3d.to(dtype=output_dtype).cpu(),
+         )
+ 
+     def _build_fast_restore_contexts(self) -> list[FastRestoreContext]:
+@@ -463,17 +464,20 @@
+             fill_value=restorer.fill_value,
+         ).squeeze(0)
+         inv_face = inv_face.clamp(0, 1) * 255.0
+-        pasted_face = context.hard_mask_roi_3d * inv_face
++        device = context.inv_affine_roi.device
++        hard_mask_roi_3d = context.hard_mask_roi_3d.to(device=device)
++        soft_mask_roi_3d = context.soft_mask_roi_3d.to(device=device)
++        pasted_face = hard_mask_roi_3d * inv_face
+         output = context.frame.copy() if base_frame is None else base_frame.copy()
+-        base_roi_t = context.frame_roi_t
+-        if base_frame is not None:
++        if base_frame is None:
++            base_roi_t = context.frame_roi_t.to(device=device)
++        else:
+             base_roi_t = (
+                 torch.from_numpy(base_frame[y0:y1, x0:x1])
+-                .to(device=context.soft_mask_roi_3d.device, dtype=context.soft_mask_roi_3d.dtype)
++                .to(device=device, dtype=soft_mask_roi_3d.dtype)
+                 .permute(2, 0, 1)
+                 .contiguous()
+             )
+-        soft_mask_roi_3d = context.soft_mask_roi_3d
+         if paste_weight is not None:
+             paste_weight = paste_weight.to(device=soft_mask_roi_3d.device, dtype=soft_mask_roi_3d.dtype)
+             if paste_weight.ndim == 2:
+@@ -867,14 +871,15 @@
+         _channels, roi_h, _roi_w = template.shape
+         start = min(max(int(round(roi_h * getattr(self, "tail_fade_mouth_start", 0.5))), 0), roi_h)
+         ramp = max(int(round(roi_h * getattr(self, "tail_fade_mouth_ramp", 0.18))), 1)
+-        weights = torch.zeros((roi_h,), device=template.device, dtype=template.dtype)
++        device = context.inv_affine_roi.device
++        weights = torch.zeros((roi_h,), device=device, dtype=template.dtype)
+         if start < roi_h:
+             ramp_end = min(start + ramp, roi_h)
+             weights[start:ramp_end] = torch.linspace(
+                 0.0,
+                 1.0,
+                 ramp_end - start,
+-                device=template.device,
++                device=device,
+                 dtype=template.dtype,
+             )
+             weights[ramp_end:] = 1.0
+@@ -894,7 +899,7 @@
+         _channels, roi_h, roi_w = template.shape
+         if top >= bottom or left >= right:
+             return None
+-        device = template.device
++        device = context.inv_affine_roi.device
+         dtype = template.dtype
+         y = torch.linspace(0.0, 1.0, roi_h, device=device, dtype=dtype)
+         x = torch.linspace(0.0, 1.0, roi_w, device=device, dtype=dtype)
+@@ -929,7 +934,7 @@
+         if not weights:
+             if paste_strength >= 1.0:
+                 return None
+-            return torch.full_like(context.soft_mask_roi_3d, paste_strength)
++            return torch.full_like(context.soft_mask_roi_3d, paste_strength, device=context.inv_affine_roi.device)
+         output = weights[0]
+         for weight in weights[1:]:
+             output = output * weight

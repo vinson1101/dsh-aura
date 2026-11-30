@@ -1,0 +1,195 @@
+{
+  "deploymentId": "dsh-aura-visual7-cue-r1-20261130",
+  "recordedAt": "2026-11-30T11:38:38+08:00",
+  "environment": "macOS DSH Desktop；正式 profile=desktop；Host http://127.0.0.1:56195（宿主 PID 38467，未重启）；5090 Ubuntu 192.168.1.132 的 QuickTalk 经本机 SSH 隧道 127.0.0.1:18765（launchd 托管）访问；远端 vLLM PID 1439740 未动。",
+  "status": "installed-awaiting-user-acceptance",
+  "上线版本": "0.35.4-visual.7-cue-r1",
+  "上线原因": "把正式 Aura/QuickTalk 的讲话底片从 Wan 模板换成用户提供的 Cue 原始无声底片（91bf…），并接入正式链路供真实测试。远端显存优化、Cue 底片替换与 health/短句/21.84s/取消/重试证据均由本会话 Codex（lead 侧）在用户授权下执行并提交，不是用户亲自完成；用户最终验收仍 pending。待机/聆听/互动模板不变。",
+  "authorization": "用户本轮明确授权：1) 在不动 vLLM、不降分辨率前提下优化 QuickTalk 显存（由本会话 Codex 在用户授权下执行；用户验收 pending）；2) 替换 Cue 讲话底片（由同一 Codex 执行并提供证据；用户验收 pending）；3) 按 deployment.md gate 通过官方 plugin_manager 正式安装候选包 .7-cue-r1 到 desktop profile。授权含 5090 磁盘 90%/95GB 与本次约 55MB 峰值风险。本任务只做本地 profile 安装与只读回读：未 SSH、未重启/替换远端 QuickTalk、未动 vLLM/隧道/launchd、未改源码/素材/冻结包、未跑 TTS/渲染、未 commit/push。",
+  "model": {
+    "profileDefault": "deepseek-account / deepseek-flash（未改动；未使用其它 provider）",
+    "changed": false
+  },
+  "evidenceAttribution": "远端显存优化、Cue 底片替换、health/短句/21.84s/取消/重试/验证证据均由本会话 Codex（lead 侧）执行并提供；用户在本轮只做授权与最终验收，验收状态 pending。",
+  "references": {
+    "remoteOptimizationRecord": "docs/deployments/20261130-quicktalk-cue-cpu-cache.json",
+    "installedPatchRecord": "docs/deployments/20261130-cue-speaking-template.json（本轮末尾追加 finalInstallation 段）",
+    "deploymentRunbook": "/Users/vinson/.codex/instructions/deployment.md",
+    "projectRunbook": "docs/DEPLOY-QUICKTALK.md"
+  },
+  "candidatePackage": {
+    "version": "0.35.4-visual.7-cue-r1",
+    "path": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1",
+    "artifact": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package",
+    "files": 61,
+    "frozenInputBytes": 22782155,
+    "frozenInputFiles": 59,
+    "installedTreeBytes": 22783513,
+    "bytesNote": "22,782,155B 是 frozen-input 59 文件之和；可部署 package 为 61 文件 22,783,513B，多出的 1,358B 来自 stage 工具生成的 host-runtime.js 与 local-visual-config.json（及 wrapper 化的 index.js/package.json）。",
+    "sourceDigest": "bbdae383cce8db5a5b601545e45827ae3c7f570969e04f6c7752bd01d9a4a541",
+    "artifactDigest": "753a31b6b348d64bbae380006fcaeb08b9a2c0a48b82d002adead46a0302df5c",
+    "sourceBase": "7cadd55f8096b1276c610fe42f74762e06863542",
+    "sourceBaseParent": "0e0e288a8ac8136a2e1242e544c08501a2f87aac",
+    "sourceTree": "干净 clone（cue-r1 @7cadd55，父 0e0e288）；用户仓库 HEAD/main 未变，未 push。",
+    "behaviorChange": "仅 QuickTalk preflight 底片哈希白名单：新增 QUICKTALK_SOURCE_SHA256=91bf…；本地 LatentSync 仍用 SOURCE_SHA256=620d…。"
+  },
+  "artifactVerification": {
+    "method": "逐文件 sha256(package/*) 与 artifact.json.files 比对；source/artifact digest 按 tools/stage-local-visual.mjs 的 JSON.stringify(hashes) 复算。",
+    "files": 61,
+    "missing": 0,
+    "extra": 0,
+    "mismatched": 0,
+    "sourceDigestRecomputed": "bbdae383cce8db5a5b601545e45827ae3c7f570969e04f6c7752bd01d9a4a541",
+    "sourceDigestMatch": true,
+    "artifactDigestRecomputed": "753a31b6b348d64bbae380006fcaeb08b9a2c0a48b82d002adead46a0302df5c",
+    "artifactDigestMatch": true
+  },
+  "snapshot": {
+    "command": "~/.local/bin/dsh-snapshot save aura-before-visual7-cue --with-sessions",
+    "path": "/Users/vinson/.dsh/backups/20261130-113718-aura-before-visual7-cue",
+    "size": "80M",
+    "contents": "cordis.patch.yml cordis.yml manifest.txt package.json pnpm-lock.yaml pnpm-workspace.yaml sessions.tar.gz",
+    "createdAt": "2026-11-30T11:37:18+08:00",
+    "baseline": "安装前 .6（0.35.4-visual.6-quicktalk-formal-r1）状态"
+  },
+  "preInstall": {
+    "previousPackage": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.6-quicktalk-formal-r1/package",
+    "previousVersion": "0.35.4-visual.6",
+    "previousSymlink": "node_modules/dsh-aura -> ../../../../Projects/local/aura-releases/0.35.4-visual.6-quicktalk-formal-r1/package",
+    "previousRealpath": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.6-quicktalk-formal-r1/package",
+    "previousAuraVersionEndpoint": "GET http://127.0.0.1:56195/aura/version → {\"version\":\"0.35.4-visual.6\"}（HTTP 200）",
+    "activeAuraTasks": "无进行中的收音/生成任务：visual jobs 目录为空，无 visual-response/latentsync 渲染进程，aura-diag 自 2026-11-30T10:23 后无 mic_start/生成事件（11:03 的 .7 visual_backend 行来自既有候选包测试，不是本轮 profile 任务）。",
+    "hostPid": 38467,
+    "hostUptime": "10-18:24（未重启）",
+    "headroom": "macOS /dev/disk3s1s1 926Gi total，527Gi avail（3% used）"
+  },
+  "install": {
+    "tool": "plugin_manager（官方插件管理工具）",
+    "method": "list_plugins/list_bundles（确认当前 dsh-aura=0.35.4-visual.6，removable、installed）→ remove_bundle(\"dsh-aura\") → install_bundle(\"/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package\")；未手改软链、未手改 node_modules。",
+    "remove": {
+      "applied": true,
+      "changed": true,
+      "warnings": [],
+      "pnpmExitCode": 0,
+      "logPath": "/Users/vinson/.dsh/profiles/desktop/.plugin-manager/logs/operation-aYyuY2/pnpm.log",
+      "note": "卸载后 profile package.json 的 dsh-aura 依赖消失，/aura/version 短暂空响应；旧的 node_modules/dsh-aura 软链由随后的 pnpm link 重写。"
+    },
+    "install": {
+      "applied": true,
+      "changed": true,
+      "warnings": [],
+      "installedVersion": "0.35.4-visual.7-cue-r1",
+      "pnpmExitCode": 0,
+      "logPath": "/Users/vinson/.dsh/profiles/desktop/.plugin-manager/logs/operation-S4vz9p/pnpm.log",
+      "pnpmOutputNote": "pnpm 输出含 peer dependency 提示与 Packages: -5（既有 .6 安装时同样出现）；退出码 0，plugin_manager warnings 为空，不作为失败。"
+    }
+  },
+  "postInstall": {
+    "profileDependency": "link:/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package",
+    "symlink": "node_modules/dsh-aura -> ../../../../Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package（由 plugin_manager 产生）",
+    "realpath": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package",
+    "packageJsonVersion": "0.35.4-visual.7-cue-r1",
+    "installedTree": {
+      "files": 61,
+      "missing": 0,
+      "extra": 0,
+      "mismatched": 0,
+      "aggregateDigest": "753a31b6b348d64bbae380006fcaeb08b9a2c0a48b82d002adead46a0302df5c",
+      "aggregateMethod": "sha256(JSON.stringify({按路径排序的 path→sha256}))；等于 artifactDigest。",
+      "note": "经 node_modules/dsh-aura 逐文件 SHA256 与 artifact.json 全等，聚合摘要等于 artifactDigest。"
+    },
+    "auraVersionEndpoint": {
+      "url": "GET http://127.0.0.1:56195/aura/version",
+      "status": 200,
+      "body": {
+        "version": "0.35.4-visual.7-cue-r1",
+        "origin": "http://127.0.0.1:56195"
+      },
+      "expectedByTask": "0.35.4-visual.7",
+      "note": "端点实现为读取 package.json.version（host-runtime.js /aura/version handler），因此实际返回 0.35.4-visual.7-cue-r1。任务描述里的 0.35.4-visual.7 是简写预期，与包内真实版本号不一致；未按预期改写任何文件。"
+    },
+    "auraVisualConfig": {
+      "url": "GET http://127.0.0.1:56195/aura/visual/config",
+      "status": 401,
+      "body": {
+        "error": "Browser authentication required"
+      },
+      "auth": "端点要求浏览器会话 Cookie；本会话无该 Cookie，未输出/落盘任何凭据，无法读取实际 config JSON。",
+      "diagEvidence": "~/.dsh/aura-diag.jsonl 2026-11-30T11:37:35.120+08:00：v0.35.4-visual.7-cue-r1 visual_backend enabled=true provider=quicktalk（Host 自身 visualOptions）。"
+    },
+    "client": {
+      "status": "已热加载注册（client 侧 diag 行）",
+      "evidence": "~/.dsh/aura-diag.jsonl 2026-11-30T11:37:35：v0.35.4-visual.7-cue-r1 visual_backend(enabled=true, provider=quicktalk) → factory(.170) → apply(.172) → registered(.173, tabs=true, body=true, title=true, open=true)。registered 由 client.js 发出，说明浏览器半边已完成标签/面板注册。",
+      "instanceState": "本轮未验证在线实例/麦克风会话；不重启宿主，未刷新页面。若页面显示旧版，需用户刷新一次。",
+      "conclusion": "client 已热加载并注册；页面可用性待用户刷新确认。"
+    },
+    "preflight": {
+      "mode": "代码/健康检查为准，未创建真实 job、未跑 TTS/渲染",
+      "codeAnalysis": "已 grep 安装树 visual-response.js（经软链哈希等于 .7 制品）：quicktalk 分支仅比对 info.sourceSha256 === QUICKTALK_SOURCE_SHA256（91bf…），engineSha256 只校验 64 位 hex 格式、不比对具体值；ffmpeg/ffprobe 存在与 token 可读仍为前置。",
+      "expected": "health.ready=true、version=quicktalk-v3、sourceSha256=91bf…、engineSha256 为合法 64hex（2ac92f…）→ 预期通过，不应再报 unapproved / model identity。",
+      "healthReadback": {
+        "source": "本机隧道 GET http://127.0.0.1:18765/health（只读、带 Bearer token；未 SSH、未重启远端）",
+        "status": 200,
+        "body": {
+          "ready": true,
+          "version": "quicktalk-v3",
+          "parts": true,
+          "cpuThreads": 8,
+          "engineSha256": "2ac92f0834606ecd1005d58e87674b85946372eecc3dc446d0e865a2d37c8522",
+          "sourceSha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc"
+        },
+        "matchesUserProvided": true
+      },
+      "note": "未通过 HTTP 触发 /aura/visual 真实 job（会消耗 TTS/GPU）；完整麦克风链路验收交用户。"
+    }
+  },
+  "threeStates": {
+    "installation": "完成：plugin_manager applied/changed（remove+install），无 warnings，exit 0；realpath=…/0.35.4-visual.7-cue-r1/package；package.json=0.35.4-visual.7-cue-r1；/aura/version=0.35.4-visual.7-cue-r1；61/61 逐文件哈希与聚合摘要全等。",
+    "realSingleTurnAudiovisual": "lead/Codex 已提供真实音画证据（短句、21.84s、取消、重试），但由用户最终验收判定；本任务未通过正式 profile 复跑，不宣称本机 E2E 已实测通过。",
+    "userAcceptance": "进行中（pending）：待用户刷新页面后用正式 profile 做真实收音/单句验收。"
+  },
+  "rollback": {
+    "target": "0.35.4-visual.6-quicktalk-formal-r1 + Wan 620d 模板",
+    "aura": "官方 plugin_manager remove_bundle(\"dsh-aura\") → install_bundle(/Users/vinson/Projects/local/aura-releases/0.35.4-visual.6-quicktalk-formal-r1/package)；必要时用快照 /Users/vinson/.dsh/backups/20261130-113718-aura-before-visual7-cue 还原 profile 清单。只重载 Aura，不重启整个 DSH。",
+    "quicktalk": "远端若需回到 Wan：用户授权范围内恢复 base.mp4 ← base.wan-620d.mp4（620d…）与 cache/face_eecf11…npz 并重启 QuickTalk；本任务未执行、也不应自行执行远端回滚。",
+    "artifactsRetained": ".6 与 .7 制品均保留；rsync 未动用户证据目录。"
+  },
+  "deviations": [
+    "/aura/version 实际为 0.35.4-visual.7-cue-r1，而任务文本预期 0.35.4-visual.7；端点读 package.json，属命名差，不是安装失败；未改冻结包迎合预期。",
+    "pnpm 输出 peer dependency 提示与 Packages: -5，退出码 0、plugin_manager warnings 为空；与 .6 安装同型，记录为回溯信息。",
+    "安装后 11:37 的 client 注册行来自既有已打开页面的 CMR/热加载；本轮未刷新页面、未重启宿主，在线实例状态未验证。"
+  ],
+  "unverified": [
+    "GET /aura/visual/config 未取得（401，无浏览器 Cookie）。",
+    "正式 profile 的真实麦克风→派工→QuickTalk 渲染 E2E 未跑（按用户/lead 要求不跑 TTS）。",
+    "页面刷新后的 UI 可用性与实例在线状态未验证。",
+    "远端 QuickTalk 仅读 health，未做任何改动/重启。"
+  ],
+  "records": {
+    "releaseRecord": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/deployment.json（本文件）",
+    "repoRecord": "docs/deployments/20261130-cue-speaking-template.json（追加 finalInstallation 段，保留旧失败/回滚/评估历史）",
+    "remoteOptimizationRecord": "docs/deployments/20261130-quicktalk-cue-cpu-cache.json",
+    "preservedRecords": [
+      "docs/deployments/20261126-visual6-dispatch-speech.json",
+      "docs/deployments/20261126-quicktalk-tunnel-keepalive.json",
+      "docs/deployments/20261126-quicktalk-channel-restored.json"
+    ]
+  },
+  "noSourceOrMediaChanges": "未 commit/push；未改 .7 冻结包/源码/素材；未改 ASR/TTS/secrets/模型/隧道/launchd；未跑 TTS/渲染；未 SSH 远端。",
+  "leadProvidedEvidence": {
+    "attribution": "以下远端优化与真实渲染证据由本会话 Codex（lead 侧）在用户授权下执行并提交，不是用户亲自完成；本任务只读引用，未复跑。用户真实验收仍 pending。",
+    "evidenceDir": "/Users/vinson/Projects/local/aura-quicktalk-memory-evidence-20261130/",
+    "readOnly": true,
+    "health": "health.json：ready=true、version=quicktalk-v3、engineSha256=2ac92f…、sourceSha256=91bf…。",
+    "short": "short.json：id=7dfa678b-4d10-49fd-8f5d-07f0196c6974，state=ready，40 帧，首片 1.907s，wall 2.238s。",
+    "long": "long.json：id=009084ef-ba65-412f-879c-eb71a464844a，state=ready，21.84s 女声 546 帧 768×976/25fps，12 段，首片到 Mac 1.638s，全部 ready 5.092s；long.mp4 7,330,139B，sha256 f04e6089a5292f8e994314b0c504bd42efff9e0b1e2f9b96c8da022ada67ae5e，ffprobe 768×976/25fps/546 帧。",
+    "cancel": "cancel.json：id=134044e3-318e-4391-9730-08dbf2d57963，final.state=cancelled、parts=[]（首片后取消）。",
+    "retry": "retry.json：id=9c7e31b1-3f60-4e37-9c9d-cd5992e384ac，state=ready（取消后短句恢复成功），40 帧。",
+    "cudaNumerical": "用户记录：CUDA/MPS/CPU 各 28 项逐像素一致 768×976 restore（见 quicktalk-cue-cpu-cache.json）。",
+    "interpretation": "这些是 Codex 在优化后的远端 QuickTalk 上完成的真实渲染与取消/重试证据；本任务只读引用，未复跑，由用户最终验收判定。"
+  },
+  "userAcceptance": {
+    "date": "2026-11-30",
+    "status": "accepted-for-current-use-with-known-quality-limitations"
+  }
+}

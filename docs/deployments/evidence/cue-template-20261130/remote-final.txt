@@ -1,0 +1,34 @@
+=== df
+/dev/mapper/ubuntu--vg-ubuntu--lv  914G  781G   95G  90% /
+/dev/mapper/ubuntu--vg-ubuntu--lv 980666998784 837985533952 101693427712  90% /
+=== gpu
+32607 MiB, 31989 MiB, 162 MiB
+1439740, VLLM::EngineCore, 30602 MiB
+291849, /home/ubuntuli/hh/opentalking-main/.venv/bin/python, 1372 MiB
+=== pid
+291849
+    PID    PPID                  STARTED COMMAND
+ 291849       1 Mon Nov 30 03:07:45 2026 /home/ubuntuli/hh/opentalking-main/.venv/bin/python -u quicktalk-server.py --asset-root /home/ubuntuli/hh/digital-human/models/quicktalk --template /home/ubuntuli/hh/aura-quicktalk-test-20261124/base.mp4 --cache-dir /home/ubuntuli/hh/aura-quicktalk-test-20261124/cache --work-dir /home/ubuntuli/hh/aura-quicktalk-integration-20261124/jobs --cpu-threads 8
+=== files
+total 14808
+-rw-rw-r-- 1 ubuntuli ubuntuli 1976230 Nov 30 03:04 base.cue-91bf.mp4
+-rw-r--r-- 1 ubuntuli ubuntuli 3721974 Nov 24 04:56 base.mp4
+-rw-r--r-- 1 ubuntuli ubuntuli 3721974 Nov 24 04:56 base.wan-620d.mp4
+drwxrwxr-x 2 ubuntuli ubuntuli    4096 Nov 30 03:07 cache
+drwxrwxr-x 2 ubuntuli ubuntuli    4096 Nov 30 03:07 cache-backup-cue-91bf
+drwxrwxr-x 2 ubuntuli ubuntuli    4096 Nov 30 03:07 cache-backup-wan-620d
+-rw-rw-r-- 1 ubuntuli ubuntuli 5011877 Nov 24 04:57 quicktalk.mp4
+-rw-r--r-- 1 ubuntuli ubuntuli  698958 Nov 24 04:56 reply.wav
+-rw-rw-r-- 1 ubuntuli ubuntuli    2885 Nov 24 04:57 run.log
+-rw-r--r-- 1 ubuntuli ubuntuli    1363 Nov 24 04:56 run.py
+-rw-rw-r-- 1 ubuntuli ubuntuli     301 Nov 24 04:57 timing.json
+=== cache
+/home/ubuntuli/hh/aura-quicktalk-test-20261124/cache:
+total 48396
+-rw-rw-r-- 1 ubuntuli ubuntuli 49556048 Nov 24 04:57 face_eecf11b82c7a81aa648d2241.npz
+
+/home/ubuntuli/hh/aura-quicktalk-test-20261124/cache-backup-cue-91bf:
+total 48588
+-rw-rw-r-- 1 ubuntuli ubuntuli 49752696 Nov 30 03:05 face_7bea9a73695c37d9cdb62d99.npz
+=== server sha
+f01d757e9d9807d34732623318590e925287442c126790e8b71d6115d746c9df  /home/ubuntuli/hh/aura-quicktalk-integration-20261124/quicktalk-server.py

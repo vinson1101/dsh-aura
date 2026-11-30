@@ -1,0 +1,246 @@
+{
+  "deploymentId": "quicktalk-cue-cpu-cache-20261130",
+  "recordedAt": "2026-11-30T03:39:23.149052+00:00",
+  "上线版本": "Aura 0.35.4-visual.7-cue-r1 + QuickTalk cpu-cache b25c3da",
+  "上线原因": "User authorized GPU memory optimization preserving Cue resolution and vLLM, then replace Wan speaking template",
+  "status": "deployed-user-accepted-with-known-quality-limitations",
+  "authorization": "2026-11-30 user explicitly accepted 90% disk risk then requested optimize QuickTalk memory without touching vLLM or lowering resolution",
+  "source": {
+    "repository": "/Users/vinson/Projects/local/aura-quicktalk-memory-20261130",
+    "branch": "codex/quicktalk-cpu-cache",
+    "commit": "b25c3da24b889d123ef3461d3bb3e8e6098b06dc",
+    "worktree": "clean at packaging",
+    "baseRuntimeSha256": "c9f7281b6e10e941638f77248d0deca22a086bf96083b484bb06811afd7f492b",
+    "artifactHashes": {
+      "quicktalk-server.py": "6787964ba4c687a0046a8e0f6de97f33d607af5108088dbe74d3a4c76edb4b44",
+      "runtime/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "runtime/runtime.py": "46e3448e40e1b09d09d79a442bda603added7068ed99952b791dde5640dbb688",
+      "runtime/runtime_v2.py": "9cc654272c91d453a836c12cbb251f68bf935b1187ddd7cc399f9d5b19596dae",
+      "test_restore_cache.py": "e512d91fe52dd9d4ec74853652595035f7371b365201ee769bc7c1f5cdc19b71",
+      "restore-cache.patch": "fcaa53440a5beb990db5a05e7efac167047f3bf2c97c8d4f2b1e9e7a4b4776b3",
+      "README.md": "f5065ddff8de872b6c0b4590c4aeab3ac32458edc01709c97b6ec323194eedb4"
+    }
+  },
+  "change": "Host-cache frame ROI and hard/soft masks; transfer active frame only. Preserve original dtype, math, interpolation, mask, audio, model. Server imports isolated runtime package instead of shared upstream. No shared runtime overwritten.",
+  "template": {
+    "local": "/Users/vinson/Projects/github/vinson1101/dsh-aura/assets/runtime/short-hair/speaking-cue-quiet-768x976.mp4",
+    "sha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc",
+    "remote": "/home/ubuntuli/hh/aura-quicktalk-test-20261124/base.cue-91bf.mp4",
+    "size": "768x976",
+    "sourceFps": 24,
+    "sourceDuration": 10.125,
+    "audio": false
+  },
+  "remote": {
+    "host": "ubuntuli@192.168.1.132",
+    "release": "/home/ubuntuli/hh/aura-quicktalk-integration-20261124/releases/cue-cpu-cache-b25c3da",
+    "pid": 308153,
+    "oldOwnPidStopped": 295324,
+    "vllmPidUnchanged": 1439740,
+    "vllmMiBUnchanged": 30602,
+    "afterStartupQuickTalkMiB": 1046,
+    "afterTestsQuickTalkMiB": 1132,
+    "afterTestsFreeMiB": 402,
+    "priorCueFailureQuickTalkMiB": 1486,
+    "priorCueFailureFreeMiB": "4-6",
+    "disk": "90% used; 95GiB available, explicitly accepted for this task"
+  },
+  "health": {
+    "ready": true,
+    "version": "quicktalk-v3",
+    "parts": true,
+    "cpuThreads": 8,
+    "engineSha256": "2ac92f0834606ecd1005d58e87674b85946372eecc3dc446d0e865a2d37c8522",
+    "sourceSha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc"
+  },
+  "verification": {
+    "numerical": "CPU, MPS and CUDA each passed 28 pixel-identical 768x976 restore tests, including custom base frame, paste weights and multiface weights",
+    "short": {
+      "id": "7dfa678b-4d10-49fd-8f5d-07f0196c6974",
+      "audio": "/Users/vinson/Projects/local/aura-cue-template-20261130/cue-test.wav",
+      "first_part_ready_seconds": 1.9070574580000001,
+      "wall_seconds": 2.237675958,
+      "final": {
+        "state": "ready",
+        "initReady": true,
+        "parts": [
+          {
+            "index": 0,
+            "startSeconds": 0.0,
+            "durationSeconds": 1.0
+          },
+          {
+            "index": 1,
+            "startSeconds": 1.0,
+            "durationSeconds": 0.6
+          }
+        ],
+        "metrics": {
+          "frames": 40,
+          "sourceFps": 25.0,
+          "streamFps": 25,
+          "firstFrameSeconds": 1.3862476670183241,
+          "frameGenerationSeconds": 1.5695727721322328,
+          "renderFps": 25.484641878478058,
+          "encodingSeconds": 0.037659469759091735,
+          "audioFeatureSeconds": 0.14302250696346164,
+          "firstPartSeconds": 1.6722427420318127,
+          "muxSeconds": 0.06373898102901876
+        }
+      }
+    },
+    "long": {
+      "id": "009084ef-ba65-412f-879c-eb71a464844a",
+      "audio": "/Users/vinson/Projects/local/aura-musetalk-1.5/single-task-cwD5/input/reply.wav",
+      "first_part_ready_seconds": 1.6380938329999999,
+      "wall_seconds": 5.092273208,
+      "final": {
+        "state": "ready",
+        "initReady": true,
+        "parts": [
+          {
+            "index": 0,
+            "startSeconds": 0.0,
+            "durationSeconds": 1.0
+          },
+          {
+            "index": 1,
+            "startSeconds": 1.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 2,
+            "startSeconds": 3.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 3,
+            "startSeconds": 5.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 4,
+            "startSeconds": 7.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 5,
+            "startSeconds": 9.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 6,
+            "startSeconds": 11.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 7,
+            "startSeconds": 13.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 8,
+            "startSeconds": 15.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 9,
+            "startSeconds": 17.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 10,
+            "startSeconds": 19.0,
+            "durationSeconds": 2.0
+          },
+          {
+            "index": 11,
+            "startSeconds": 21.0,
+            "durationSeconds": 0.84
+          }
+        ],
+        "metrics": {
+          "frames": 546,
+          "sourceFps": 25.0,
+          "streamFps": 25,
+          "firstFrameSeconds": 0.005576733034104109,
+          "frameGenerationSeconds": 2.541381293674931,
+          "renderFps": 214.8437943408578,
+          "encodingSeconds": 0.24209372838959098,
+          "audioFeatureSeconds": 1.207127806963399,
+          "firstPartSeconds": 1.3666066050063819,
+          "muxSeconds": 0.11368389194831252
+        }
+      }
+    },
+    "cancel": {
+      "id": "134044e3-318e-4391-9730-08dbf2d57963",
+      "audio": "/Users/vinson/Projects/local/aura-musetalk-1.5/single-task-cwD5/input/reply.wav",
+      "first_part_ready_seconds": 1.7743558750000001,
+      "wall_seconds": 2.456466875,
+      "final": {
+        "state": "cancelled",
+        "initReady": false,
+        "parts": []
+      }
+    },
+    "retry": {
+      "id": "9c7e31b1-3f60-4e37-9c9d-cd5992e384ac",
+      "audio": "/Users/vinson/Projects/local/aura-cue-template-20261130/cue-test.wav",
+      "first_part_ready_seconds": 0.68230325,
+      "wall_seconds": 1.024208375,
+      "final": {
+        "state": "ready",
+        "initReady": true,
+        "parts": [
+          {
+            "index": 0,
+            "startSeconds": 0.0,
+            "durationSeconds": 1.0
+          },
+          {
+            "index": 1,
+            "startSeconds": 1.0,
+            "durationSeconds": 0.6
+          }
+        ],
+        "metrics": {
+          "frames": 40,
+          "sourceFps": 25.0,
+          "streamFps": 25,
+          "firstFrameSeconds": 0.005648794816806912,
+          "frameGenerationSeconds": 0.1915469472296536,
+          "renderFps": 208.82608978383945,
+          "encodingSeconds": 0.04912039288319647,
+          "audioFeatureSeconds": 0.10334612592123449,
+          "firstPartSeconds": 0.2677268120460212,
+          "muxSeconds": 0.06374600296840072
+        }
+      }
+    },
+    "media": "ffprobe: 768x976 25fps 546frames; video/audio 21.84sec; ffmpeg full decode exit0; 6sec visual frame inspected",
+    "scope": "HTTP actual rendering/stream-parts/cancel-retry verified; full microphone->Aura UI flow remains user acceptance pending. First-part latency is delivery readiness, not measured audible first playback; excludes ASR/LLM/TTS."
+  },
+  "rollback": {
+    "remote": "Stop only PID in release/server.pid after verifying command. Start unchanged original integration/quicktalk-server.py from original integration directory with existing private.env, --template original base.mp4 (Wan sha620d), original cache/jobs and --cpu-threads 8. Original runtime and Wan base unchanged. Restore original Aura .6 via official plugin manager if client installed.",
+    "clientPackage": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.6-quicktalk-formal-r1/package"
+  },
+  "evidenceDir": "/Users/vinson/Projects/github/vinson1101/dsh-aura/docs/deployments/evidence/cue-memory-20261130",
+  "userAcceptance": {
+    "date": "2026-11-30",
+    "status": "accepted-for-current-use-with-known-quality-limitations",
+    "feedback": "效果和之前差不多，过得去，不算完美，先这样；用户授权同步远端。"
+  },
+  "client": {
+    "versionReadback": {
+      "version": "0.35.4-visual.7-cue-r1",
+      "origin": "http://127.0.0.1:56195"
+    },
+    "installedPath": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package",
+    "verifiedFiles": 61,
+    "artifactDigest": "753a31b6b348d64bbae380006fcaeb08b9a2c0a48b82d002adead46a0302df5c",
+    "deploymentRecord": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/deployment.json",
+    "clientRegistration": "DSH install record: client registered event 2026-11-30T11:37:35; user refresh/real microphone acceptance pending"
+  },
+  "remoteMirror": "/home/ubuntuli/hh/aura-quicktalk-integration-20261124/releases/cue-cpu-cache-b25c3da/deployment.json"
+}

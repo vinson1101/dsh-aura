@@ -1,0 +1,25 @@
+- This IS NOT expected if you are initializing HubertModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+model ignore: /home/ubuntuli/hh/digital-human/models/quicktalk/checkpoints/auxiliary/models/buffalo_l/1k3d68.onnx landmark_3d_68
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /home/ubuntuli/hh/digital-human/models/quicktalk/checkpoints/auxiliary/models/buffalo_l/2d106det.onnx landmark_2d_106 ['None', 3, 192, 192] 0.0 1.0
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+find model: /home/ubuntuli/hh/digital-human/models/quicktalk/checkpoints/auxiliary/models/buffalo_l/det_10g.onnx detection [1, 3, '?', '?'] 127.5 128.0
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+model ignore: /home/ubuntuli/hh/digital-human/models/quicktalk/checkpoints/auxiliary/models/buffalo_l/genderage.onnx genderage
+Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
+model ignore: /home/ubuntuli/hh/digital-human/models/quicktalk/checkpoints/auxiliary/models/buffalo_l/w600k_r50.onnx recognition
+set det-size: (640, 640)
+v3_template_cache=miss face_detect_seconds=27.198 frames=253
+v3_restore_context_seconds=1.738 frames=253
+QuickTalk ready on 127.0.0.1:18765
+=== cache
+total 48588
+-rw-rw-r-- 1 ubuntuli ubuntuli 49752696 Nov 30 03:05 face_7bea9a73695c37d9cdb62d99.npz
+=== pid
+288740
+ 288740       1 Mon Nov 30 03:04:41 2026
+=== gpu
+1439740, 30602 MiB
+288740, 1486 MiB
+32103 MiB, 48 MiB

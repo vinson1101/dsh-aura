@@ -1,0 +1,10 @@
+stopping=294336
+STOPPED
+=== restore wan base
+620d5586a80d6507a996eae9913933b103d3154ebbb49ecef90ecf839ea7e97f  /home/ubuntuli/hh/aura-quicktalk-test-20261124/base.mp4
+=== cache swap
+total 48396
+-rw-rw-r-- 1 ubuntuli ubuntuli 49556048 Nov 24 04:57 face_eecf11b82c7a81aa648d2241.npz
+started=295324
+=== df after rollback
+/dev/mapper/ubuntu--vg-ubuntu--lv 980666998784 838035546112 101643415552  90% /

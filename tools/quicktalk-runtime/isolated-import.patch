@@ -1,0 +1,11 @@
+--- a/quicktalk-server.py
++++ b/quicktalk-server.py
+@@ -540,7 +540,7 @@
+     os.environ["OPENBLAS_NUM_THREADS"] = "1"
+     import numpy as np
+     import torch
+-    from opentalking.models.quicktalk import runtime, runtime_v2
++    from runtime import runtime, runtime_v2
+ 
+     random.seed(0)
+     np.random.seed(0)

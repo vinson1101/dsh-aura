@@ -1,0 +1,7 @@
+7cadd55 cue: approve Cue quiet portrait as QuickTalk speaking plate (0.35.4-visual.7-cue-r1)
+ client.js                     | 2 +-
+ index.js                      | 4 ++--
+ package.json                  | 2 +-
+ test/visual-response.test.mjs | 2 +-
+ visual-response.js            | 5 ++++-
+ 5 files changed, 9 insertions(+), 6 deletions(-)

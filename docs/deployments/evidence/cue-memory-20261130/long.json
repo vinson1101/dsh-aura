@@ -1,0 +1,594 @@
+{
+  "id": "009084ef-ba65-412f-879c-eb71a464844a",
+  "audio": "/Users/vinson/Projects/local/aura-musetalk-1.5/single-task-cwD5/input/reply.wav",
+  "first_part_ready_seconds": 1.6380938329999999,
+  "wall_seconds": 5.092273208,
+  "final": {
+    "state": "ready",
+    "initReady": true,
+    "parts": [
+      {
+        "index": 0,
+        "startSeconds": 0.0,
+        "durationSeconds": 1.0
+      },
+      {
+        "index": 1,
+        "startSeconds": 1.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 2,
+        "startSeconds": 3.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 3,
+        "startSeconds": 5.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 4,
+        "startSeconds": 7.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 5,
+        "startSeconds": 9.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 6,
+        "startSeconds": 11.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 7,
+        "startSeconds": 13.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 8,
+        "startSeconds": 15.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 9,
+        "startSeconds": 17.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 10,
+        "startSeconds": 19.0,
+        "durationSeconds": 2.0
+      },
+      {
+        "index": 11,
+        "startSeconds": 21.0,
+        "durationSeconds": 0.84
+      }
+    ],
+    "metrics": {
+      "frames": 546,
+      "sourceFps": 25.0,
+      "streamFps": 25,
+      "firstFrameSeconds": 0.005576733034104109,
+      "frameGenerationSeconds": 2.541381293674931,
+      "renderFps": 214.8437943408578,
+      "encodingSeconds": 0.24209372838959098,
+      "audioFeatureSeconds": 1.207127806963399,
+      "firstPartSeconds": 1.3666066050063819,
+      "muxSeconds": 0.11368389194831252
+    }
+  },
+  "events": [
+    {
+      "seconds": 0.31281229099999996,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 0.6665175830000001,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 0.999097708,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 1.312890291,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 1.6380938329999999,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        }
+      ]
+    },
+    {
+      "seconds": 1.973956625,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        }
+      ]
+    },
+    {
+      "seconds": 2.316023625,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "startSeconds": 3.0,
+          "durationSeconds": 2.0
+        }
+      ]
+    },
+    {
+      "seconds": 2.683410625,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "startSeconds": 3.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 3,
+          "startSeconds": 5.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 4,
+          "startSeconds": 7.0,
+          "durationSeconds": 2.0
+        }
+      ]
+    },
+    {
+      "seconds": 2.9969507909999997,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "startSeconds": 3.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 3,
+          "startSeconds": 5.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 4,
+          "startSeconds": 7.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 5,
+          "startSeconds": 9.0,
+          "durationSeconds": 2.0
+        }
+      ]
+    },
+    {
+      "seconds": 3.320651125,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "startSeconds": 3.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 3,
+          "startSeconds": 5.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 4,
+          "startSeconds": 7.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 5,
+          "startSeconds": 9.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 6,
+          "startSeconds": 11.0,
+          "durationSeconds": 2.0
+        }
+      ]
+    },
+    {
+      "seconds": 3.634116541,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "startSeconds": 3.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 3,
+          "startSeconds": 5.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 4,
+          "startSeconds": 7.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 5,
+          "startSeconds": 9.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 6,
+          "startSeconds": 11.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 7,
+          "startSeconds": 13.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 8,
+          "startSeconds": 15.0,
+          "durationSeconds": 2.0
+        }
+      ]
+    },
+    {
+      "seconds": 4.048010416,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "startSeconds": 3.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 3,
+          "startSeconds": 5.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 4,
+          "startSeconds": 7.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 5,
+          "startSeconds": 9.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 6,
+          "startSeconds": 11.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 7,
+          "startSeconds": 13.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 8,
+          "startSeconds": 15.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 9,
+          "startSeconds": 17.0,
+          "durationSeconds": 2.0
+        }
+      ]
+    },
+    {
+      "seconds": 4.372500541,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "startSeconds": 3.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 3,
+          "startSeconds": 5.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 4,
+          "startSeconds": 7.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 5,
+          "startSeconds": 9.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 6,
+          "startSeconds": 11.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 7,
+          "startSeconds": 13.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 8,
+          "startSeconds": 15.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 9,
+          "startSeconds": 17.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 10,
+          "startSeconds": 19.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 11,
+          "startSeconds": 21.0,
+          "durationSeconds": 0.84
+        }
+      ]
+    },
+    {
+      "seconds": 4.706917916,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "startSeconds": 3.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 3,
+          "startSeconds": 5.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 4,
+          "startSeconds": 7.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 5,
+          "startSeconds": 9.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 6,
+          "startSeconds": 11.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 7,
+          "startSeconds": 13.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 8,
+          "startSeconds": 15.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 9,
+          "startSeconds": 17.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 10,
+          "startSeconds": 19.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 11,
+          "startSeconds": 21.0,
+          "durationSeconds": 0.84
+        }
+      ]
+    },
+    {
+      "seconds": 5.092253416,
+      "state": "ready",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "startSeconds": 3.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 3,
+          "startSeconds": 5.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 4,
+          "startSeconds": 7.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 5,
+          "startSeconds": 9.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 6,
+          "startSeconds": 11.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 7,
+          "startSeconds": 13.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 8,
+          "startSeconds": 15.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 9,
+          "startSeconds": 17.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 10,
+          "startSeconds": 19.0,
+          "durationSeconds": 2.0
+        },
+        {
+          "index": 11,
+          "startSeconds": 21.0,
+          "durationSeconds": 0.84
+        }
+      ],
+      "metrics": {
+        "frames": 546,
+        "sourceFps": 25.0,
+        "streamFps": 25,
+        "firstFrameSeconds": 0.005576733034104109,
+        "frameGenerationSeconds": 2.541381293674931,
+        "renderFps": 214.8437943408578,
+        "encodingSeconds": 0.24209372838959098,
+        "audioFeatureSeconds": 1.207127806963399,
+        "firstPartSeconds": 1.3666066050063819,
+        "muxSeconds": 0.11368389194831252
+      }
+    }
+  ]
+}

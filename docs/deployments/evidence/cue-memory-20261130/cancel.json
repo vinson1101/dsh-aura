@@ -1,0 +1,55 @@
+{
+  "id": "134044e3-318e-4391-9730-08dbf2d57963",
+  "audio": "/Users/vinson/Projects/local/aura-musetalk-1.5/single-task-cwD5/input/reply.wav",
+  "first_part_ready_seconds": 1.7743558750000001,
+  "wall_seconds": 2.456466875,
+  "final": {
+    "state": "cancelled",
+    "initReady": false,
+    "parts": []
+  },
+  "events": [
+    {
+      "seconds": 0.422885125,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 0.76027425,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 1.087147959,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 1.4363596250000001,
+      "state": "running",
+      "initReady": false,
+      "parts": []
+    },
+    {
+      "seconds": 1.7743558750000001,
+      "state": "running",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0.0,
+          "durationSeconds": 1.0
+        }
+      ]
+    },
+    {
+      "seconds": 2.456454334,
+      "state": "cancelled",
+      "initReady": false,
+      "parts": []
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "quicktalk-server.py": "6787964ba4c687a0046a8e0f6de97f33d607af5108088dbe74d3a4c76edb4b44",
+  "runtime/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runtime/runtime.py": "46e3448e40e1b09d09d79a442bda603added7068ed99952b791dde5640dbb688",
+  "runtime/runtime_v2.py": "9cc654272c91d453a836c12cbb251f68bf935b1187ddd7cc399f9d5b19596dae",
+  "test_restore_cache.py": "e512d91fe52dd9d4ec74853652595035f7371b365201ee769bc7c1f5cdc19b71",
+  "restore-cache.patch": "fcaa53440a5beb990db5a05e7efac167047f3bf2c97c8d4f2b1e9e7a4b4776b3",
+  "README.md": "f5065ddff8de872b6c0b4590c4aeab3ac32458edc01709c97b6ec323194eedb4"
+}

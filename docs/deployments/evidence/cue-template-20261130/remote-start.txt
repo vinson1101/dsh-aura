@@ -1,0 +1,2 @@
+PID=288740
+ 288740  288739 /home/ubuntuli/hh/opentalking-main/.venv/bin/python -u quicktalk-server.py --asset-root /home/ubuntuli/hh/digital-human/models/quicktalk --template /home/ubuntuli/hh/aura-quicktalk-test-20261124/base.mp4 --cache-dir /home/ubuntuli/hh/aura-quicktalk-test-20261124/cache --work-dir /home/ubuntuli/hh/aura-quicktalk-integration-20261124/jobs --cpu-threads 8

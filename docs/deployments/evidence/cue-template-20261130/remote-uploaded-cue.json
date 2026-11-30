@@ -1,0 +1,18 @@
+91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc  /home/ubuntuli/hh/aura-quicktalk-test-20261124/base.cue-91bf.tmp.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_type": "video",
+            "width": 768,
+            "height": 976,
+            "r_frame_rate": "24/1",
+            "duration": "10.125000"
+        }
+    ],
+    "format": {
+        "duration": "10.125000"
+    }
+}
