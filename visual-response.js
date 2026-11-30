@@ -18,6 +18,9 @@ import { textSegments } from './tts.js';
 
 const SOURCE = fileURLToPath(new URL('./assets/previews/短发直播测试/Wan讲话-背景单独校正/Wan讲话底片-定妆棚景-10秒无声.mp4', import.meta.url));
 const SOURCE_SHA256 = '620d5586a80d6507a996eae9913933b103d3154ebbb49ecef90ecf839ea7e97f';
+// The formal QuickTalk speaking plate is the user-supplied Cue quiet portrait;
+// the local LatentSync fallback keeps its approved Wan base.
+const QUICKTALK_SOURCE_SHA256 = '91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc';
 const WRAPPER = fileURLToPath(new URL('./tools/latentsync-response.py', import.meta.url));
 const ADAPTER = fileURLToPath(import.meta.url);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -278,7 +281,7 @@ export function createVisualResponse({ config, tts, instance, connection, diagno
         || typeof info.engineSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(info.engineSha256)) {
         throw new Error('QuickTalk is unavailable or missing its model identity');
       }
-      if (info.sourceSha256 !== SOURCE_SHA256) throw new Error('QuickTalk is using an unapproved Wan source');
+      if (info.sourceSha256 !== QUICKTALK_SOURCE_SHA256) throw new Error('QuickTalk is using an unapproved Wan source');
       job.quickTalkStreaming = cfg.quickTalkStreaming && info.parts === true;
       return { source: info.sourceSha256, engine: info.engineSha256 };
     }
