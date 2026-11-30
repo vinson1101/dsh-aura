@@ -588,6 +588,7 @@ def load_worker(args, live=None):
             batch_size=1, device="cuda:0", hubert_device="cpu", model_backend="pth",
         )
         live_worker = live.load_live_template(worker, args.live_template) if live is not None else None
+        speech_worker = live.load_live_template(worker, args.live_speaking_template) if live is not None and args.live_speaking_template else worker
     finally:
         runtime_v2.FaceDetector = detector
     worker.cpu_threads = torch.get_num_threads()
@@ -598,7 +599,7 @@ def load_worker(args, live=None):
         *(path for path in sorted(worker.v2.aux_root.rglob("*.onnx")) if path.is_file()),
     ]
     engine_hash = hashlib.sha256("".join(sha256(path) for path in inputs).encode()).hexdigest()
-    return worker, live_worker, engine_hash
+    return worker, live_worker, speech_worker, engine_hash
 
 
 def main():
@@ -609,7 +610,10 @@ def main():
     parser.add_argument("--cpu-threads", default=4, type=int, help="CPU threads for HuBERT inference (default: 4)")
     parser.add_argument("--live-port", type=int, help="optional loopback WebRTC signaling port (e.g. 18766)")
     parser.add_argument("--live-template", type=Path, help="quiet template used for continuous WebRTC")
+    parser.add_argument("--live-speaking-template", type=Path, help="isolated live speech template; file rendering keeps --template")
     args = parser.parse_args()
+    if args.live_speaking_template and args.live_port is None:
+        parser.error("--live-speaking-template requires --live-port")
     if (args.live_port is None) != (args.live_template is None):
         parser.error("--live-port and --live-template must be provided together")
     if args.live_port is not None and not (1 <= args.live_port <= 65535 and args.live_port != args.port):
@@ -631,7 +635,7 @@ def main():
         from importlib import import_module
 
         live = import_module("quicktalk-live")
-    worker, live_worker, engine_hash = load_worker(args, live)
+    worker, live_worker, speech_worker, engine_hash = load_worker(args, live)
     health = {
         "ready": True,
         "version": "quicktalk-v3",
@@ -658,11 +662,11 @@ def main():
             live_health = {
                 "ready": True, "version": "quicktalk-live-v1", "fps": live.FPS,
                 "templateFrames": len(live_worker.frames), "sourceSha256": sha256(args.live_template),
-                "speechTemplateFrames": len(worker.frames), "speechTemplateFps": worker.fps,
-                "speechSourceSha256": health["sourceSha256"],
+                "speechTemplateFrames": len(speech_worker.frames), "speechTemplateFps": speech_worker.fps,
+                "speechSourceSha256": sha256(args.live_speaking_template) if args.live_speaking_template else health["sourceSha256"],
             }
             health["live"] = live_health
-            live_service = live.serve(args.live_port, token, worker, live_worker, model_lock, live_health)
+            live_service = live.serve(args.live_port, token, speech_worker, live_worker, model_lock, live_health)
 
         with live_service, Server(args.port, Path(directory), token, health, render, render_stream=stream) as server:
             signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown, daemon=True).start())
