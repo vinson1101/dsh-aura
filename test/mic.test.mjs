@@ -19,6 +19,7 @@ const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const source = fs.readFileSync(path.join(here, '..', 'client.js'), 'utf8');
 const continuous = process.env.AURA_TEST_CONTINUOUS === '1';
+const visualCall = continuous && process.env.AURA_TEST_VISUAL === '1';
 
 /* ---- DOM + audio seams -------------------------------------------------- */
 
@@ -35,7 +36,7 @@ window.setTimeout = (fn, ms, ...args) => {
   return speechWaitId;
 };
 window.clearTimeout = id => { if (!speechWaits.delete(id)) originalClear(id); };
-if (!continuous) window.localStorage.setItem('dsh-aura.prefs', JSON.stringify({ character: true, voice: 'longyan_v3', model: 'cosyvoice-v3-flash' }));
+if (!continuous || visualCall) window.localStorage.setItem('dsh-aura.prefs', JSON.stringify({ character: true, voice: 'longyan_v3', model: 'cosyvoice-v3-flash' }));
 const windowErrors = [];
 window.addEventListener('error', event => windowErrors.push(String(event.error || event.message)));
 
@@ -46,7 +47,8 @@ const context2d = {
 };
 window.HTMLCanvasElement.prototype.getContext = () => context2d;
 // jsdom intentionally has no decoder; keep media cleanup silent if mounted.
-window.HTMLMediaElement.prototype.pause = function () {};
+const pausedVideos = [];
+window.HTMLMediaElement.prototype.pause = function () { pausedVideos.push(this); };
 window.HTMLMediaElement.prototype.load = function () {};
 window.HTMLMediaElement.prototype.play = async function () {};
 window.Element.prototype.getBoundingClientRect = () => ({
@@ -155,7 +157,7 @@ class WebSocketStub {
       if (continuous || sockets.length === 1) this.makeReady = ready; else ready();
       /* One partial so the caption path is exercised too. */
       /* A sentence-final partial is what allows the short pause to end the turn. */
-      reply({ type: 'stt', text: '打开插件市场。', partial: true });
+      if (!visualCall) reply({ type: 'stt', text: '打开插件市场。', partial: true });
       return;
     }
     if (message.type === 'listen' && message.state === 'stop') {
@@ -169,16 +171,35 @@ class WebSocketStub {
 window.WebSocket = WebSocketStub;
 
 const requests = [];
+let visualJobs = 0, finishFirstPoll, allowVisualConfig;
+const visualConfigReady = visualCall ? new Promise(resolve => { allowVisualConfig = resolve; }) : null;
 window.fetch = async (url, init = {}) => {
   requests.push({ url, init });
-  if (url === '/aura/visual/config') return { ok: true, status: 200, async json() {
-    return { version: 'test', enabled: true, editable: true };
-  } };
+  if (url === '/aura/visual/config') {
+    if (visualConfigReady) await visualConfigReady;
+    return { ok: true, status: 200, async json() {
+      return { version: 'test', enabled: true, editable: true, provider: visualCall ? 'quicktalk' : 'latentsync' };
+    } };
+  }
   if (url === '/aura/visual' && init.method === 'POST') {
+    if (visualCall) {
+      const id = `call-job-${++visualJobs}`;
+      return { ok: true, async json() {
+        return visualJobs === 1 ? { id, state: 'preparing', stage: 'rendering' }
+          : { id, state: 'ready', mediaUrl: `/aura/visual/media?id=${id}&ticket=test-only` };
+      } };
+    }
     return { ok: true, status: 202, async json() { return {
       id: 'visual-mic-fixture', state: 'ready', stage: 'ready',
       mediaUrl: '/aura/visual/media?id=visual-mic-fixture&ticket=test-only',
     }; } };
+  }
+  if (visualCall && url === '/aura/visual?id=call-job-1' && !init.method) {
+    return new Promise(resolve => {
+      finishFirstPoll = () => resolve({ ok: true, async json() {
+        return { id: 'call-job-1', state: 'ready', mediaUrl: '/late-old-reply' };
+      } });
+    });
   }
   if (url === '/aura/tts') {
     let delivered = false;
@@ -303,12 +324,14 @@ await new Promise((resolve) => setTimeout(resolve, 40));
 
 /* Read-only status may be inspected alongside microphone/call activity, but
  * restarting configuration must remain locked throughout their lifetimes. */
-container.querySelector('[aria-label="Aura profile"]').click();
-await new Promise(resolve => setTimeout(resolve, 10));
-const configToggle = () => container.querySelector('[aria-label="切换本地回复生成"]');
-assert.equal(configToggle().disabled, false, 'idle owner may edit config');
-assert.equal(requests.filter(r => r.url === '/aura/visual/config' && r.init.method === 'GET').length, 1);
-assert.equal(requests.filter(r => r.url === '/aura/visual/config' && r.init.method === 'POST').length, 0);
+const configToggle = () => container.querySelector(`[aria-label="切换${visualCall ? 'QuickTalk 回复生成' : '本地回复生成'}"]`);
+if (!visualCall) {
+  container.querySelector('[aria-label="Aura profile"]').click();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(configToggle().disabled, false, 'idle owner may edit config');
+  assert.equal(requests.filter(r => r.url === '/aura/visual/config' && r.init.method === 'GET').length, 1);
+  assert.equal(requests.filter(r => r.url === '/aura/visual/config' && r.init.method === 'POST').length, 0);
+}
 
 /* ---- speak, then stop speaking ----------------------------------------- */
 
@@ -317,9 +340,11 @@ assert.ok(mic, 'the pane must offer a microphone control');
 mic.click();
 await new Promise((resolve) => setTimeout(resolve, 20));
 
-assert.equal(configToggle().disabled, true, 'live listening/call prevents restart/config save');
-configToggle().click();
-assert.equal(requests.filter(r => r.url === '/aura/visual/config' && r.init.method === 'POST').length, 0);
+if (!visualCall) {
+  assert.equal(configToggle().disabled, true, 'live listening/call prevents restart/config save');
+  configToggle().click();
+  assert.equal(requests.filter(r => r.url === '/aura/visual/config' && r.init.method === 'POST').length, 0);
+}
 assert.ok(sockets.length === 1, 'one live socket per turn');
 const socket = sockets[0];
 assert.equal(socket.url, 'ws://127.0.0.1:63215/aura/asr/live?instance=test-instance-1');
@@ -329,7 +354,72 @@ const frame = new Float32Array(320);
 const loud = new Float32Array(320);
 for (let i = 0; i < loud.length; i += 1) loud[i] = 0.2 * Math.sin((i / 16000) * 2 * Math.PI * 220);
 
-if (continuous) {
+if (visualCall) {
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const speak = (text, partial = false) => sockets.at(-1).onmessage({ data: JSON.stringify({ type: 'stt', text, partial }) });
+  const originalNode = liveNode;
+  speak('开始测试。'); await wait(20);
+  assert.equal(prompts.length, 0, 'the first turn waits for capability detection without closing the microphone');
+  assert.equal(track.readyState, 'live');
+  allowVisualConfig(); await wait(25);
+  assert.equal(prompts.length, 1);
+  const character = container.querySelector('[data-aura-visual="single-character"]');
+  const front = character.querySelector('video');
+  const player = character.querySelector('[data-aura-reply-player]');
+  const answer = async (seq, text) => {
+    running = true; render(); await wait(25);
+    entries.push({ type: 'event', event: { type: 'assistant/message', seq, data: { turn: seq,
+      message: { content: [{ type: 'text', text }] } } } });
+    running = false; render(); await wait(160);
+  };
+  const play = () => { player.oncanplaythrough(); player.onplaying(); };
+  const resumeFront = () => { front.onloadeddata(); front.onplaying(); };
+  const deleted = id => requests.some(r => r.url === `/aura/visual?id=${id}` && r.init.method === 'DELETE');
+  assert.equal(front.getAttribute('src'), '/aura/character/front.mp4');
+  resumeFront();
+
+  await answer(1, '正在生成的第一轮。');
+  assert.equal(character.dataset.auraState, 'prepare');
+  await wait(270); assert.equal(typeof finishFirstPoll, 'function');
+  speak('换个问题。', true); await wait(20);
+  assert.equal(character.dataset.auraState, 'listening');
+  assert.ok(deleted('call-job-1'));
+  finishFirstPoll(); await wait(20);
+  assert.equal(player.getAttribute('src'), null, 'a late ready result cannot reappear');
+
+  speak('换个问题。'); await wait(20); await answer(2, '我们现在检查麦克风和背景声。');
+  play(); await wait(20);
+  assert.equal(character.dataset.auraState, 'speaking');
+  assert.equal(player.muted, false);
+  speak('检查麦克风', true); await wait(20);
+  assert.equal(character.dataset.auraState, 'speaking', 'speaker echo does not interrupt the AV');
+  const latePlaying = player.onplaying;
+  speak('请继续下一个话题。', true);
+  assert.equal(player.muted, true, 'non-echo ASR partial silences the muxed audio immediately');
+  assert.equal(pausedVideos.at(-1), player, 'the same interruption pauses the video');
+  latePlaying(); await wait(20); resumeFront();
+  assert.ok(deleted('call-job-2'));
+  assert.equal(player.getAttribute('src'), null);
+  assert.equal(character.dataset.auraClip, 'front');
+  assert.equal(character.dataset.auraState, 'listening');
+
+  speak('请继续下一个话题。'); await wait(20); await answer(3, '第三轮回复自然收尾。');
+  play(); await wait(20); player.onended(); await wait(530); resumeFront();
+  assert.equal(character.dataset.auraClip, 'front');
+  assert.equal(character.dataset.auraState, 'listening');
+  assert.ok(deleted('call-job-3'));
+  assert.equal(prompts.length, 3);
+  assert.equal(requests.filter(r => r.url === '/aura/tts').length, 0, 'the video owns the only answer audio');
+  assert.equal(track.readyState, 'live');
+  assert.equal(liveNode, originalNode);
+  assert.equal(mediaCount, 1);
+  assert.equal(stoppedTracks, 0);
+  container.querySelector('[aria-label="End call"]').click(); await wait(20);
+  assert.equal(stoppedTracks, 1);
+  assert.equal(container.querySelector('[data-aura-state]').dataset.auraClip, 'side');
+  root.unmount();
+  console.log('mic.test.mjs: QuickTalk call AV, stale render, echo, barge-in and natural return ok');
+} else if (continuous) {
   const originalNode = liveNode;
   for (let round = 0; round < 10; round++) {
     const currentSocket = sockets[round];

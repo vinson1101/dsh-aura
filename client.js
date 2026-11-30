@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     // Each replacement needs its own scope. A top-level const breaks the next
     // classic-script load with a global lexical redeclaration error.
-    const AURA_VERSION = '0.35.4-visual.7-cue-r1';
+    const AURA_VERSION = '0.35.4-continuous-test-r1';
     diag('factory');
     /* A reload replaces this module but not the running audio graph: stop the
      * capture the previous instance left holding the microphone. */
@@ -1377,7 +1377,7 @@ registerProcessor('aura-capture', AuraCapture);`;
     }
 
     /** Silent front and idle layers preserve the last frame while the next clip decodes. */
-    function SingleCharacter({ stage, sessionId, control, onInteractionError }) {
+    function SingleCharacter({ stage, inCall, sessionId, control, onInteractionError }) {
       const surround = React.useRef(null);
       const still = React.useRef(null);
       const media = React.useRef(null);
@@ -1387,12 +1387,15 @@ registerProcessor('aura-capture', AuraCapture);`;
       const [needsPlay, setNeedsPlay] = React.useState(false);
       const desired = React.useRef(stage);
       desired.current = stage;
+      const callMode = React.useRef(inCall);
+      callMode.current = inCall;
       React.useEffect(() => {
         let disposed = false, serial = 0, kind = '', idleTimer = 0, loadTimer = 0;
         let assetAbort = null, frameCallback = 0, downloadTimer = 0;
         let returnTimer = 0, fadeTimer = 0, fading = null;
         let playCurrent = null, watchReadiness = null, playSerial = 0;
         let answer = null, lastStage = desired.current, activated = false;
+        let wasInCall = callMode.current;
         let lastIdle = '', lastWave = -Infinity;
         let assets = null, catalogRequest, pendingManual = null;
         const catalog = new AbortController();
@@ -1734,6 +1737,11 @@ registerProcessor('aura-capture', AuraCapture);`;
         const sync = () => {
           if (disposed) return;
           node.dataset.auraState = desired.current;
+          if (wasInCall && !callMode.current) {
+            activated = false;
+            showStill('side');
+          }
+          wasInCall = callMode.current;
           if (lastStage !== desired.current) {
             lastStage = desired.current;
             if (idle()) {
@@ -1818,7 +1826,7 @@ registerProcessor('aura-capture', AuraCapture);`;
           player.current = null;
         };
       }, [sessionId, control, onInteractionError]);
-      React.useEffect(() => { player.current?.sync(); }, [stage]);
+      React.useEffect(() => { player.current?.sync(); }, [stage, inCall]);
       const layer = { ...CHARACTER_IMAGE, position: 'absolute', inset: 0,
         width: '100%', height: '100%', maxWidth: '100%', maxHeight: '100%', objectFit: 'cover', maskImage: 'none' };
       const mediaBox = { position: 'relative', flex: '0 0 auto',
@@ -1884,6 +1892,7 @@ registerProcessor('aura-capture', AuraCapture);`;
       const visualPreparation = React.useRef(null);
       const visualStarted = React.useRef(0);
       const visualBusy = React.useRef(false);
+      const visualEcho = React.useRef(null);
       const pendingTaskIds = React.useRef(new Set());
       const [pendingTaskCount, setPendingTaskCount] = React.useState(0);
       const acceptedDispatchCalls = React.useRef(new Map());
@@ -1986,10 +1995,16 @@ registerProcessor('aura-capture', AuraCapture);`;
       const [panelOpen, setPanelOpen] = React.useState(false);
       const [visualConfig, setVisualConfig] = React.useState(null);
       const [visualConfigAvailable, setVisualConfigAvailable] = React.useState(false);
+      const quickTalkCall = prefs.character && prefs.mode === 'chat' && visualConfigAvailable
+        && visualConfig?.enabled && visualConfig.provider === 'quicktalk';
+      const callCapability = React.useRef(null);
+      const isQuickTalkCall = () => prefsRef.current.character && prefsRef.current.mode === 'chat' && callCapability.current === true;
+      const visualReplyMode = () => singleCharacterMode() || isQuickTalkCall();
       const [visualConfigRequest, setVisualConfigRequest] = React.useState(null);
       const [visualConfigError, setVisualConfigError] = React.useState('');
       const configRequestRef = React.useRef(null);
       const configLoadAbort = React.useRef(null);
+      const configRead = React.useRef(null);
       const configMounted = React.useRef(true);
       React.useEffect(() => {
         configMounted.current = true;
@@ -2009,9 +2024,15 @@ registerProcessor('aura-capture', AuraCapture);`;
           if (!response.ok) throw new Error(value?.error || `读取状态失败（${response.status}）`);
           if (!value || typeof value.version !== 'string' || typeof value.enabled !== 'boolean' || typeof value.editable !== 'boolean'
             || (value.reason !== undefined && typeof value.reason !== 'string')) throw new Error('配置状态响应无效，请更新 Host 后重试。');
-          if (current()) { setVisualConfig(value); setVisualConfigAvailable(true); }
+          if (current()) {
+            callCapability.current = value.enabled && value.provider === 'quicktalk';
+            setVisualConfig(value); setVisualConfigAvailable(true);
+          }
         } catch (failure) {
-          if (current()) { setVisualConfigAvailable(false); setVisualConfigError(String(failure?.message || failure)); }
+          if (current()) {
+            callCapability.current = false;
+            setVisualConfigAvailable(false); setVisualConfigError(String(failure?.message || failure));
+          }
         } finally {
           if (configLoadAbort.current === controller) {
             configLoadAbort.current = null; configRequestRef.current = null;
@@ -2019,11 +2040,12 @@ registerProcessor('aura-capture', AuraCapture);`;
           }
         }
       }, [props.access]);
+      const checkCallConfig = !panelOpen && prefs.character && prefs.mode === 'chat' && !visualConfigAvailable;
       React.useEffect(() => {
-        if (!panelOpen) return;
-        void refreshVisualConfig();
+        if (!panelOpen && !checkCallConfig) return;
+        configRead.current = refreshVisualConfig();
         return () => configLoadAbort.current?.abort();
-      }, [panelOpen, refreshVisualConfig]);
+      }, [panelOpen, checkCallConfig, refreshVisualConfig]);
       const [customVoice, setCustomVoice] = React.useState('');
       const paneRef = React.useRef(null);
       const prefsRef = React.useRef(prefs);
@@ -2227,7 +2249,10 @@ registerProcessor('aura-capture', AuraCapture);`;
             }
           }
         }
-        if (cancel) spokenRef.current.clear();
+        if (cancel) {
+          spokenRef.current.clear();
+          visualEcho.current = null;
+        }
         const playback = voiceRef.current;
         voiceRef.current = null;
         levelRef.current = 0;
@@ -2291,16 +2316,17 @@ registerProcessor('aura-capture', AuraCapture);`;
             diag('speak_gagged', { chars: spoken.length, run: runSeqRef.current });
             return;
           }
-          if (singleCharacterMode()) {
+          if (visualReplyMode()) {
+            const call = isQuickTalkCall();
             let visualOutcome = 'preparation-inactive';
             try {
               const replyVoice = voice || prefsRef.current.voice;
               const replyModel = prefsRef.current.model || MODELS[0].id;
               if (replyModel !== 'cosyvoice-v3-flash' || !VOICES.some(item => item.id === replyVoice && item.trait.endsWith('女'))) {
-                throw new Error('单句数字人需要女声音色和 CosyVoice 3.0 Flash（非 3.5）。请打开 Aura 设置，选择龙颜/龙婉等已列出的女声及 3.0；不会自动换声。任务执行不受影响，回复文本可在会话中查看。');
+                throw new Error(`${call ? '通话' : '单句'}数字人需要女声音色和 CosyVoice 3.0 Flash（非 3.5）。请打开 Aura 设置，选择龙颜/龙婉等已列出的女声及 3.0；不会自动换声。任务执行不受影响，回复文本可在会话中查看。`);
               }
               setVisualNotice('');
-              visualBusy.current = true;
+              visualBusy.current = modeRef.current;
               visualStarted.current = Date.now();
               setPreparationSeconds(0);
               setSingleStage('prepare');
@@ -2312,15 +2338,24 @@ registerProcessor('aura-capture', AuraCapture);`;
                 taskId: taskId || `${props.sessionId}:turn:${runSeqRef.current}`,
                 sessionId: props.sessionId,
               });
-              const current = () => props.access.active() && generation === speakGeneration.current && !speechGagged() && singleCharacterMode();
+              const current = () => props.access.active() && generation === speakGeneration.current && !speechGagged()
+                && (call ? isQuickTalkCall() : singleCharacterMode());
               if (!ready || !current()) return;
               setVisualStatus({ ...ready, state: 'preparing', stage: '等待音画播放器就绪' });
               const player = characterControl.current;
               if (!player) throw new Error('数字人播放器不可用');
               await player.playReply({ mediaUrl: ready.mediaUrl, streamUrl: ready.streamUrl, streamMime: ready.streamMime, sessionId: props.sessionId,
-                onPlaying() { if (current()) { setTalking(true); setSingleStage('speaking'); setVisualStatus(null); } },
-                onWaiting() { if (current()) { setTalking(false); setSingleStage('prepare');
-                  setVisualStatus({ state: 'preparing', stage: '音画缓冲', elapsedSeconds: 0 }); } },
+                onPlaying() {
+                  if (!current()) return;
+                  if (call) visualEcho.current = { text: spoken, until: Infinity };
+                  setTalking(true); setSingleStage('speaking'); setVisualStatus(null);
+                },
+                onWaiting() {
+                  if (!current()) return;
+                  if (call && visualEcho.current) visualEcho.current.until = Date.now() + 180;
+                  setTalking(false); setSingleStage('prepare');
+                  setVisualStatus({ state: 'preparing', stage: '音画缓冲', elapsedSeconds: 0 });
+                },
               });
               visualOutcome = 'playback-ended';
               if (current()) stopSpeaking({ abort: false });
@@ -2332,6 +2367,7 @@ registerProcessor('aura-capture', AuraCapture);`;
               stopSpeaking({ abort: false });
             } finally {
               if (generation === speakGeneration.current) {
+                if (call && visualEcho.current) visualEcho.current.until = Date.now() + 180;
                 visualPreparation.current?.cancel(visualOutcome);
                 visualBusy.current = false;
                 setVisualStatus(null);
@@ -2524,10 +2560,11 @@ registerProcessor('aura-capture', AuraCapture);`;
 
 
       React.useEffect(() => {
-        if (!prefs.character || prefs.mode === 'chat') {
-          if (visualBusy.current) stopSpeaking({ reason: 'mode-change' });
+        if (visualBusy.current && (!prefs.character || visualBusy.current !== prefs.mode
+          || (prefs.mode === 'chat' && !quickTalkCall))) {
+          stopSpeaking({ reason: 'mode-change' });
         }
-      }, [prefs.character, prefs.mode, stopSpeaking]);
+      }, [prefs.character, prefs.mode, quickTalkCall, stopSpeaking]);
 
       // Task completion is a separate, final-text-only channel. It never arms
       // the foreground stream, prompts a model, or survives a closed pane.
@@ -2595,7 +2632,7 @@ registerProcessor('aura-capture', AuraCapture);`;
         (text) => {
           if (!speakNext.current || !text) return;
           speechBuffer.current += text;
-          if (singleCharacterMode()) return; // Whole final reply: one TTS/render job, not one per sentence.
+          if (visualReplyMode()) return; // One TTS/render job for the finalized answer.
           for (;;) {
             const boundary = boundaryIn(speechBuffer.current);
             if (boundary < 0) return;
@@ -2701,7 +2738,7 @@ registerProcessor('aura-capture', AuraCapture);`;
             /* Whatever the stream left unfinished is the last sentence. */
             // Single mode speaks the completed durable answer, not draft/live
             // chunks that may span tool steps or differ from the final text.
-            const tail = singleCharacterMode() ? '' : speechBuffer.current.trim();
+            const tail = visualReplyMode() ? '' : speechBuffer.current.trim();
             speechBuffer.current = '';
             if (tail) {
               spokeAny.current = true;
@@ -2727,8 +2764,9 @@ registerProcessor('aura-capture', AuraCapture);`;
               if (runSeqRef.current !== watchedRun || speakGeneration.current !== watchedGeneration) return;
               if (!props.access.active() || speechGagged()) { pendingFallback.current = false; return; }
               const single = singleCharacterMode();
-              const completed = single ? lastAssistantText(watched, true, acceptedDispatchCalls.current) : null;
-              const text = single ? (completed?.text || '') : lastAssistantText(watched);
+              const visual = visualReplyMode();
+              const completed = visual ? lastAssistantText(watched, true, acceptedDispatchCalls.current) : null;
+              const text = visual ? (completed?.text || '') : lastAssistantText(watched);
               const fresh = Boolean(text) && (completed && Number.isInteger(completed.event.seq)
                 ? completed.event.seq > baselineSeq : text !== baseline);
               diag('reply_ready', { chars: text.length, fresh, attempt: attempts });
@@ -2799,6 +2837,9 @@ registerProcessor('aura-capture', AuraCapture);`;
               }
             };
             await command('/aura on');
+            if (prefsRef.current.character && prefsRef.current.mode === 'chat' && callCapability.current === null) {
+              await (configLoadAbort.current ? configRead.current : refreshVisualConfig());
+            }
             if (!props.access.active() || !stillCurrent()) return false;
             step = 'interrupt';
             if (runningRef.current) await command('/aura interrupt');
@@ -2827,7 +2868,7 @@ registerProcessor('aura-capture', AuraCapture);`;
             setBusy(false);
           }
         },
-        [props.sessionId],
+        [props.sessionId, refreshVisualConfig],
       );
 
       const send = React.useCallback(async () => {
@@ -3030,7 +3071,7 @@ registerProcessor('aura-capture', AuraCapture);`;
               resolve(result);
             };
             socket.onmessage = (event) => {
-              if (!current()) return;
+              if (!current() || settled) return;
               let message;
               try {
                 message = JSON.parse(String(event.data));
@@ -3049,30 +3090,35 @@ registerProcessor('aura-capture', AuraCapture);`;
               }
               if (message.type === 'stt') {
                 const text = String(message.text || '');
+                const visual = visualEcho.current;
+                const visualReference = visual && Date.now() < visual.until ? visual.text : '';
+                const reference = visualReference || spokenRef.current.read();
+                if (visualReference || voiceRef.current) turn.heardPlayback = true;
+                const bargeIn = () => {
+                  diag('barge_heard', { chars: text.length });
+                  gaggedRef.current = runSeqRef.current;
+                  stopSpeaking({ echoTail: false, reason: 'barge-in' });
+                };
+                const pendingVisualReply = isQuickTalkCall()
+                  && (visualBusy.current || pendingFallback.current || speakNext.current);
                 if (message.partial) {
                   partialRef.current = { text, at: Date.now() };
                   setHeard(text);
                   /* Somebody is saying something we are not: that is an
                    * interruption, and the recognizer is the authority. */
-                  const echo = fromOurVoice(text, spokenRef.current.read());
+                  const echo = fromOurVoice(text, reference);
                   turn.lastEcho = echo;
-                  voiceTrace('echo_decision', { partial: true, echo, chars: text.length, referenceChars: spokenRef.current.read().length });
-                  if (voiceRef.current) turn.heardPlayback = true;
+                  voiceTrace('echo_decision', { partial: true, echo, chars: text.length, referenceChars: reference.length });
                   if (text.trim() && !echo) turn.userSpeech = true;
-                  if (voiceRef.current && !echo) {
-                    diag('barge_heard', { chars: text.length });
-                    gaggedRef.current = runSeqRef.current;
-                    stopSpeaking({ echoTail: false, reason: 'barge-in' });
-                    gateRef.current.active = false;
-                    gateRef.current.until = 0;
-                  }
+                  if ((voiceRef.current || pendingVisualReply) && !echo) bargeIn();
                   return;
                 }
                 // Do not turn the assistant's own completed speech into a
                 // fresh user message, even if playback ended before the final.
                 const echoOnly = turn.heardPlayback && !turn.userSpeech &&
-                  (fromOurVoice(text, spokenRef.current.read()) || (turn.lastEcho && bare(text) === bare(partialRef.current.text)));
+                  (fromOurVoice(text, reference) || (turn.lastEcho && bare(text) === bare(partialRef.current.text)));
                 voiceTrace('echo_decision', { partial: false, echo: echoOnly, chars: text.length });
+                if (pendingVisualReply && text.trim() && !echoOnly) bargeIn();
                 turn.release({ text: echoOnly ? '' : text });
                 return;
               }
@@ -3342,7 +3388,7 @@ registerProcessor('aura-capture', AuraCapture);`;
         ? ` · ${visualStatus.progress.step}/${visualStatus.progress.steps}` : '';
       const playbackBuffering = visualStatus?.stage === '音画缓冲';
       const playbackPending = visualStatus?.state === 'ready' || visualStatus?.stage === '等待音画播放器就绪';
-      const caption = listening ? '正在收音' : transcribing ? '正在转写' : singleStage === 'opening' ? '正在开启麦克风'
+      const caption = quickTalkCall && talking ? '正在回答' : listening ? '正在收音' : transcribing ? '正在转写' : singleStage === 'opening' ? '正在开启麦克风'
         : visualNotice || (talking ? '正在回答' : running || pendingTaskCount > 0 || singleStage === 'waiting' ? '等待回答'
           : prefs.character && !callActive ? `${singleStage === 'initial' ? '未开始' : '待机'} · 麦克风关闭` : heard || phase);
       const interactionBlock = !prefs.character ? '请先显示数字人' : callActive ? '请先结束通话'
@@ -3369,8 +3415,11 @@ registerProcessor('aura-capture', AuraCapture);`;
         'div',
         { style: PANE, className: prefs.character ? 'aura-character' : undefined,
           'data-aura-phase': phase, ref: paneRef },
-        prefs.character && !callActive ? h(SingleCharacter, {
-          stage: listening ? 'listening' : visualBusy.current ? singleStage : (running || pendingTaskCount > 0) ? 'waiting' : error ? 'idle' : singleStage, sessionId: props.sessionId, control: characterControl,
+        prefs.character && (!callActive || quickTalkCall) ? h(SingleCharacter, {
+          inCall: quickTalkCall,
+          stage: quickTalkCall ? visualBusy.current ? singleStage : 'listening'
+            : listening ? 'listening' : visualBusy.current ? singleStage : (running || pendingTaskCount > 0) ? 'waiting' : error ? 'idle' : singleStage,
+          sessionId: props.sessionId, control: characterControl,
           onInteractionError: showInteractionError,
         }) : prefs.character ? h('div', { style: CHARACTER_SURROUND, 'data-aura-visual': 'portrait' },
           h('img', { src: '/aura/character/short-hair.png', style: CHARACTER_IMAGE,
@@ -3533,7 +3582,7 @@ registerProcessor('aura-capture', AuraCapture);`;
                     visualConfigRequest === 'post' ? '正在保存…' : (visualConfigAvailable && visualConfig.enabled ? '关闭' : '启用') + generationLabel),
                     h('button', { type: 'button', className: 'aura-act',
                       'aria-label': `刷新${generationLabel}状态`, disabled: !!visualConfigRequest,
-                      onClick: refreshVisualConfig }, visualConfigRequest === 'get' ? '读取状态…' : '刷新状态')),
+                      onClick: () => { configRead.current = refreshVisualConfig(); } }, visualConfigRequest === 'get' ? '读取状态…' : '刷新状态')),
                   visualConfigRequest === 'post' ? h('div', { role: 'status' }, '正在保存配置；成功后 Aura 将重启，请重新打开 Aura。') : null,
                   visualConfigAvailable && !visualConfig.editable ? h('div', { className: 'aura-id-mono' }, visualConfig.reason || '此配置当前不可编辑。') : null,
                   configSaveBlocked ? h('div', { className: 'aura-id-mono', style: { whiteSpace: 'normal' } }, '请先结束收音、通话、任务及播放，再修改配置。') : null,
