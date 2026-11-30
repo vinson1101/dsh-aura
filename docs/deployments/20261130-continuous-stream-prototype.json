@@ -1,0 +1,94 @@
+{
+  "deployment_id": "20261130-continuous-stream-prototype",
+  "time": "2026-11-30T17:36:25.297931+08:00",
+  "environment": "5090 private QuickTalk test; localhost preview62502",
+  "上线版本": "058252a4ac527d59f1f70ee9673afaac0eb8b1c3",
+  "上线原因": "Validate continuous WebRTC AV timeline and interruption without separate idle/speech video switching",
+  "source": {
+    "repo": "/Users/vinson/Projects/local/dsh-aura-continuous-stream-20261130",
+    "branch": "codex/continuous-stream-test",
+    "base": "842d2ec8306fafed75c8d5cbffbd1d4dcd81a3f6",
+    "packaged_worktree": "clean",
+    "pushed": false
+  },
+  "hashes": {
+    "tools/quicktalk-server.py": "9ec8184f27f679a2f20045766a17298ffa33f6e0c81c8e1fb08750bbed93a45d",
+    "tools/quicktalk-live.py": "cd22c0db9422e27a8f6309c74ad2f91d058fdbb8dac6e32467e995fdc74ae057",
+    "assets/runtime/short-hair/live-front-768x976.mp4": "251f1f9b0ba29014c58ffc129a283a814aad89ebd99aa49d83b642738380dc49"
+  },
+  "configuration": {
+    "python": "/home/ubuntuli/hh/opentalking-main/.venv/bin/python",
+    "live_port": 18766,
+    "legacy_port": 18765,
+    "fps": 25,
+    "size": "768x976",
+    "cpu_threads": 8,
+    "lookahead_frames": 3,
+    "model": "existing QuickTalk weights shared with legacy worker",
+    "idle": "existing quiet front video, raw original frames; no inference",
+    "speaking": "same frame timeline with QuickTalk overlay",
+    "formal_template_sha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc",
+    "secret": "existing private.env; values excluded"
+  },
+  "verification": {
+    "legacy_tests": 10,
+    "live_tests": 2,
+    "browser": "22s female voice interrupted; second full546 frames; same AV tracks; returned to listening",
+    "browser_errors": [],
+    "second_reply_display_fps": 25.02,
+    "second_reply_display_gap_p95_ms": 50.3,
+    "second_reply_max_gap_ms": 59.1,
+    "browser_frames_dropped": 0,
+    "interrupt_server_ack_ms": 77.9,
+    "interrupt_note": "local mute/pause immediate; ack is control latency, not measured acoustic output latency",
+    "legacy_smoke": {
+      "state": "ready",
+      "initReady": true,
+      "parts": [
+        {
+          "index": 0,
+          "startSeconds": 0,
+          "durationSeconds": 1
+        },
+        {
+          "index": 1,
+          "startSeconds": 1,
+          "durationSeconds": 0.6
+        }
+      ],
+      "metrics": {
+        "frames": 40,
+        "sourceFps": 25,
+        "streamFps": 25,
+        "firstFrameSeconds": 0.027635350124910474,
+        "frameGenerationSeconds": 0.21379732829518616,
+        "renderFps": 187.09307697602617,
+        "encodingSeconds": 0.038467824924737215,
+        "audioFeatureSeconds": 0.1276103570125997,
+        "firstPartSeconds": 0.30258190585300326,
+        "muxSeconds": 0.06380126299336553
+      }
+    },
+    "evidence": "/Users/vinson/Projects/local/aura-continuous-stream-evidence-20261130",
+    "browser_evidence_sha256": "fc9fe17a6a9690614b6c50c0ef9e4f97129c3b71cc192d6a638fb3d01c772096"
+  },
+  "headroom": {
+    "disk": "90 percent used, about95GB free; user explicitly authorized small test",
+    "vllm": "PID1439740 and30602MiB unchanged",
+    "quicktalk": "old308153 ->499185;1046MiB unchanged"
+  },
+  "rollback": {
+    "release": "/home/ubuntuli/hh/aura-quicktalk-integration-20261124/releases/cue-cpu-cache-b25c3da",
+    "instructions": "Stop only verified own live release PID; restart saved start-cue.sh using existing Cue template/cache/private.env. Do not stop vLLM or other services. Close own62502 preview and18766 tunnel if rolling back."
+  },
+  "incidents": [
+    "One server frame starvation during first speech; none additional during second complete reply."
+  ],
+  "deviations": [
+    "Isolated prototype only, not integrated Aura microphone/LLM.",
+    "Existing720x914 listening base normalized to768x976, not additional source detail.",
+    "Shared model lock can delay live rendering during legacy job.",
+    "Runtime source snapshot remains private; no push."
+  ],
+  "status": "deployed isolated prototype; transport verified; user visual/audio acceptance pending"
+}
