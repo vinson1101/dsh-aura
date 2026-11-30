@@ -658,9 +658,11 @@ def main():
             live_health = {
                 "ready": True, "version": "quicktalk-live-v1", "fps": live.FPS,
                 "templateFrames": len(live_worker.frames), "sourceSha256": sha256(args.live_template),
+                "speechTemplateFrames": len(worker.frames), "speechTemplateFps": worker.fps,
+                "speechSourceSha256": health["sourceSha256"],
             }
             health["live"] = live_health
-            live_service = live.serve(args.live_port, token, live_worker, model_lock, live_health)
+            live_service = live.serve(args.live_port, token, worker, live_worker, model_lock, live_health)
 
         with live_service, Server(args.port, Path(directory), token, health, render, render_stream=stream) as server:
             signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown, daemon=True).start())

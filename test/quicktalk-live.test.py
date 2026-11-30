@@ -1,4 +1,4 @@
-"""Run with Python 3.10+ and aiohttp, aiortc, av and numpy installed."""
+"""Run with Python 3.10+ and aiohttp, aiortc, av, OpenCV and numpy installed."""
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -21,8 +21,10 @@ live = import_module("quicktalk-live")
 
 
 class Worker:
-    def __init__(self):
-        self.frames = [np.full((16, 16, 3), phase * 20, dtype=np.uint8) for phase in range(4)]
+    def __init__(self, values=(0, 20, 40, 60), fps=25):
+        self.frames = [np.full((16, 16, 3), value, dtype=np.uint8) for value in values]
+        self.fps = fps
+        self.face_det_results = [(None, [0, 0, 16, 16], np.eye(2, 3, dtype=np.float32))] * len(values)
         self.v2 = self
         self.rendered = []
         self.prepared = 0
@@ -44,7 +46,7 @@ class Worker:
         self.entered.set()
         assert self.release.wait(5)
         for rep in reps:
-            phase = live.LiveClock.phase(SimpleNamespace(worker=self), state.frame_index)
+            phase = live.ping_pong(state.frame_index, len(self.frames))
             self.rendered.append((state.frame_index, rep))
             yield self.frames[phase] + 10
 
@@ -62,7 +64,8 @@ class ContinuousStreamTests(unittest.IsolatedAsyncioTestCase):
         worker = Worker()
         lock = Lock()
         with ThreadPoolExecutor(1) as executor:
-            clock = live.LiveClock(worker, lock, executor)
+            poses = live.TemplatePoses(worker)
+            clock = live.LiveClock(worker, lock, executor, poses, poses)
             video = live.LiveTrack(clock, "video")
             audio = live.LiveTrack(clock, "audio")
             producer = asyncio.create_task(clock.run())
@@ -110,6 +113,99 @@ class ContinuousStreamTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.gather(producer, return_exceptions=True)
                 worker.release.set()
 
+    async def test_separate_templates_preserve_cue_cadence_and_resume_idle(self):
+        cue = Worker((0, 20, 40, 60, 80, 100, 120, 140), 24)
+        front = Worker((40, 40, 40, 40))
+        idle, speech = live.TemplatePoses(front), live.TemplatePoses(cue)
+        with ThreadPoolExecutor(1) as executor:
+            clock = live.LiveClock(cue, Lock(), executor, idle, speech)
+            producer = asyncio.create_task(clock.fill())
+
+            async def advance():
+                if clock.reply is not None:
+                    await check_until(lambda: bool(clock.ready) or clock.reply is None)
+                clock.tick()
+                return clock.video.get_nowait(), clock.audio.get_nowait()
+
+            try:
+                initial_video, initial_audio = await advance()
+                np.testing.assert_array_equal(initial_video[2], front.frames[0])
+                self.assertEqual(initial_audio[2], live.SILENCE)
+                clock.submit(b"\x10\x10" * live.SAMPLES * 40)
+                for _ in range(14):
+                    (_, _, picture), (_, _, pcm) = await advance()
+                self.assertEqual(front.rendered, [])
+                self.assertEqual(front.prepared, 0)
+                self.assertEqual(clock.entry_match["speechPhase"], 2)
+                positions = [position for position, _ in cue.rendered[:7]]
+                self.assertEqual(positions, [positions[0] + index * 24 // 25 for index in range(7)])
+                phase = speech.phase(cue.rendered[clock.spoken - 1][0])
+                np.testing.assert_array_equal(picture, cue.frames[phase] + 10)
+                self.assertTrue(any(pcm))
+
+                clock.interrupt()
+                for _ in range(live.BLEND_FRAMES):
+                    (_, epoch, picture), (_, audio_epoch, pcm) = await advance()
+                    self.assertEqual((epoch, audio_epoch, pcm), (1, 1, live.SILENCE))
+                np.testing.assert_array_equal(picture, front.frames[0])
+                self.assertIsNotNone(clock.exit_match)
+                self.assertEqual(len(clock.ready), 0)
+
+                spoken = clock.spoken
+                clock.submit(b"\x20\x20" * live.SAMPLES * 8)
+                for _ in range(30):
+                    if clock.reply is None:
+                        break
+                    await advance()
+                self.assertEqual(clock.spoken, spoken + 8)
+                for _ in range(live.BLEND_FRAMES):
+                    (_, _, picture), (_, _, pcm) = await advance()
+                    self.assertEqual(pcm, live.SILENCE)
+                np.testing.assert_array_equal(picture, front.frames[0])
+            finally:
+                producer.cancel()
+                await asyncio.gather(producer, return_exceptions=True)
+
+    async def test_stall_holds_speech_pose_and_silences_gap(self):
+        worker = Worker()
+        poses = live.TemplatePoses(worker)
+        clock = live.LiveClock(worker, Lock(), None, poses, poses)
+        clock.submit(b"\x10\x10" * live.SAMPLES * 2)
+        clock.reply.reps = [0, 1]
+        clock.ready.append((0, 0, 2, worker.frames[2]))
+        clock.tick()
+        (_, _, last), (_, _, spoken) = clock.video.get_nowait(), clock.audio.get_nowait()
+        self.assertTrue(any(spoken))
+        clock.tick()
+        (_, _, stalled), (_, _, pcm) = clock.video.get_nowait(), clock.audio.get_nowait()
+        np.testing.assert_array_equal(stalled, last)
+        self.assertEqual(pcm, live.SILENCE)
+        self.assertEqual(clock.reply.index, 1)
+        self.assertIsNone(clock.exit_match)
+        clock.ready.append((2, 1, 3, worker.frames[3]))
+        clock.tick()
+        self.assertTrue(any(clock.audio.get_nowait()[2]))
+        self.assertEqual(clock.spoken, 2)
+
+    async def test_twenty_two_second_reply_can_return_to_entry_pose(self):
+        cue = live.TemplatePoses(Worker(tuple(range(243)), 24))
+        frames = 22 * live.FPS
+        start = 1
+        travel = cue.return_travel(start, frames)
+        self.assertEqual(cue.phase(start + travel), start)
+        self.assertLess(abs(travel / ((frames - 1) * 24 / 25) - 1), live.MAX_RETIME)
+        self.assertIsNone(cue.return_travel(start, 80))
+        self.assertIsNone(cue.return_travel(start, 1))
+
+    async def test_pose_matching_excludes_mouth(self):
+        worker = Worker((10, 10))
+        target = Worker((10,))
+        worker.frames[0][8:11, 5:11] = 250
+        worker.frames[1][0:3, 5:11] = 250
+        poses, source = live.TemplatePoses(worker), live.TemplatePoses(target)
+        selected, error = poses.closest(source, 0, 1)
+        self.assertEqual((poses.phase(selected), error), (0, 0))
+
     async def test_authenticated_peer_continues_after_interrupt(self):
         worker = Worker()
         with socket.socket() as port_socket:
@@ -123,7 +219,7 @@ class ContinuousStreamTests(unittest.IsolatedAsyncioTestCase):
         def track_received(track):
             tracks[track.kind] = track
 
-        with live.serve(port, "test-token", worker, Lock(), {"ready": True}):
+        with live.serve(port, "test-token", worker, Worker(), Lock(), {"ready": True}):
             try:
                 async with ClientSession() as http:
                     self.assertEqual((await http.get(origin + "/healthlive")).status, 401)
