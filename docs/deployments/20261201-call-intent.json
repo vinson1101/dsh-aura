@@ -1,0 +1,57 @@
+{
+  "deploymentId": "aura-call-intent-20261201",
+  "recordedAt": "2026-12-01T12:05:40.917226+08:00",
+  "status": "deployed-user-test-pending",
+  "上线版本": "0.35.4-continuous.2-first-frame-r3",
+  "上线原因": "本地新版聆听仍被异步RTC配置条件拦住，首秒回落旧画面。",
+  "source": {
+    "repository": "/Users/vinson/Projects/local/dsh-aura-continuous-stream-20261130",
+    "branch": "codex/continuous-stream-test",
+    "commit": "4b9290b065209fbfff721263d1bcf57ee1f5cb61",
+    "base": "d99aacdc7275706caae1f142992f3ccb55afc36b",
+    "trackedStatus": "clean",
+    "excluded": "untracked development node_modules symlink"
+  },
+  "artifact": {
+    "path": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r3/package",
+    "sha256": "5064974b68f5b5804ab5f764065ad69031dc8b2958beeb901fb75641015ac83d",
+    "files": 64,
+    "dependency": "ws8.23.0"
+  },
+  "configuration": {
+    "single": "http://127.0.0.1:18765",
+    "continuous": "http://127.0.0.1:18766",
+    "existingOverrides": "preserved"
+  },
+  "verification": {
+    "before": "new config-delay regression failed: local listening absent before config response",
+    "after": "same regression passes: local source visible with zero peers, no old portrait or SingleCharacter; full npm test exit0",
+    "workflow": "controlled DOM/media fixture covers delayed configuration, decoded-frame handover, reply, interruption, hangup, single mode; real desktop opening acceptance pending",
+    "installed": {
+      "version": "0.35.4-continuous.2-first-frame-r3",
+      "files": 64,
+      "digestMatches": true,
+      "mismatches": [],
+      "realpath": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r3/package"
+    }
+  },
+  "headroom": "Mac524GiBfree41%used; no remote writes",
+  "rollback": {
+    "package": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r2/package",
+    "method": "official plugin_manager remove/install"
+  },
+  "authorization": "user-authorized fix/deploy continuation; Codex development, DSH official frozen-artifact installation only",
+  "installationResult": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r3/install-result.json",
+  "preserved": [
+    "all media",
+    "single task mode",
+    "QuickTalk model",
+    "5090 services",
+    "ASR/TTS configuration"
+  ],
+  "knownGaps": [
+    "real desktop first-second visual acceptance pending",
+    "local/RTC playback phases may differ; no frame-lock claimed"
+  ],
+  "snapshot": "/Users/vinson/.dsh/backups/20261201-120725-20261201-pre-aura-first-frame-r3"
+}
