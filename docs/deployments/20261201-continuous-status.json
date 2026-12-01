@@ -1,0 +1,76 @@
+{
+  "deploymentId": "aura-continuous-status-20261201",
+  "recordedAt": "2026-12-01T10:55:26.963698+08:00",
+  "status": "deployed-user-test-pending",
+  "上线版本": "0.35.4-continuous.2-status-r1",
+  "上线原因": "通话麦克风常开覆盖任务状态，识别变量未更新，RTC未回报TTS阶段。",
+  "source": {
+    "commit": "0d6a9fef2c4e3022427a512a9baaaafb3eaf99c5",
+    "base": "ed802d1",
+    "branch": "codex/continuous-stream-test",
+    "trackedStatus": "clean",
+    "excluded": "untracked node_modules development symlink; ws8.23.0 exact bytes bundled"
+  },
+  "artifact": {
+    "path": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-status-r1/package",
+    "sha256": "3c9d94d5cda5e257e297cb3da45397eb2e3c7512986e346b08c34fd6eedbd2be",
+    "files": 62
+  },
+  "changes": [
+    "通话状态优先显示识别/思考/合成语音/准备音画/回答，再回到收听",
+    "ASR结束到最终转写期间设置识别状态，取消/结束后清理",
+    "host回报真实TTS阶段，RTC客户端轮询显示",
+    "保留已安装的DSH handler修复并纳入源代码及HTTP handler契约测试"
+  ],
+  "verification": {
+    "fullNpmTest": "passed exit0",
+    "coverage": [
+      "持续开麦时思考/合成不被遮盖",
+      "host TTS阶段读回",
+      "实际Node handler鉴权、取消、下一轮、挂断和dispose",
+      "单句和连续模式原回归"
+    ],
+    "realMic": "pending user acceptance; fixture evidence is not real microphone E2E",
+    "installed": {
+      "root": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-status-r1/package",
+      "version": {
+        "version": "0.35.4-continuous.2-status-r1",
+        "origin": "http://127.0.0.1:56195"
+      },
+      "files": 62,
+      "mismatches": []
+    },
+    "httpHandler": "unauthenticated POST returns JSON401, not405; authorization preserved",
+    "client": "factory/apply new version logged; QuickTalk enabled"
+  },
+  "authorization": "用户明确要求Codex直接修复并部署，DSH不参与开发；仅安装使用官方plugin_manager。",
+  "snapshot": "/Users/vinson/.dsh/backups/20261201-105138-aura-before-status-fix",
+  "rollback": {
+    "path": "/Users/vinson/Projects/local/aura-status-fix-20261201/rollback-package",
+    "method": "official manager remove/install preserved actual pre-change package"
+  },
+  "headroom": "Mac525GiBfree41%used; no5090changes",
+  "preserved": [
+    "现有素材",
+    "单句通道",
+    "ASR/TTS配置",
+    "5090/vLLM服务",
+    "互动禁用策略"
+  ],
+  "knownGaps": [
+    "灰屏与素材质量未改动",
+    "真实麦克风阶段显示由用户部署后验收"
+  ],
+  "deviations": [
+    "Desktop native installer automation unstable; delegated only frozen-package official installation, not coding.",
+    "Representative state tests run with controlled local audio/task fixtures, real microphone E2E remains staged acceptance."
+  ],
+  "installation": {
+    "method": "official plugin_manager remove/install frozen package only",
+    "logs": [
+      "operation-yFlk8p",
+      "operation-HKBAWT"
+    ],
+    "developer": "Codex; DSH only installation"
+  }
+}
