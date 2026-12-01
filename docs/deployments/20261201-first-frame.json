@@ -1,0 +1,67 @@
+{
+  "deploymentId": "aura-first-frame-20261201",
+  "recordedAt": "2026-12-01T11:06:54.202715+08:00",
+  "status": "deployed-user-test-pending",
+  "上线版本": "0.35.4-continuous.2-first-frame-r1",
+  "上线原因": "RTC开始连接即移除本地人物，首帧未解码时只显示灰色背景。",
+  "source": {
+    "commit": "c9e38e2a881528dc9ecad6d6a94d3a2aebe69c10",
+    "base": "767461a72bfdc72c74c7f216b80697630aa03412",
+    "branch": "codex/continuous-stream-test",
+    "trackedStatus": "clean",
+    "changes": [
+      "client.js",
+      "index.js",
+      "package.json",
+      "test/mic.test.mjs"
+    ]
+  },
+  "artifact": {
+    "path": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r1/package",
+    "sha256": "9e32ded443f7c2823f67ac0c245e8c418cd11b19f3bde95a0dd347589706a60a",
+    "files": 62,
+    "ws": "8.23.0"
+  },
+  "configuration": {
+    "single": "http://127.0.0.1:18765",
+    "continuous": "http://127.0.0.1:18766",
+    "persistedOverrides": "preserved"
+  },
+  "verification": {
+    "npmTest": "passed exit0",
+    "rtcFocused": "passed; delayed first frame retains local character; data event alone does not reveal RTC; presentation callback reveals; interruption and hangup pass",
+    "representativeWorkflow": "Controlled DOM/media fixture; real desktop first-frame visual acceptance pending user. No actual RTC call was placed this turn.",
+    "installed": {
+      "version": "0.35.4-continuous.2-first-frame-r1",
+      "endpoint": "http://127.0.0.1:56195/aura/version",
+      "files": 62,
+      "digestMatches": true,
+      "mismatches": [],
+      "realpath": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r1/package"
+    }
+  },
+  "headroom": "Mac 524GiB free, 41% used; no 5090 changes",
+  "rollback": {
+    "path": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-status-r1/package",
+    "method": "official plugin_manager remove/install previous immutable package"
+  },
+  "authorization": "Existing user authorization to fix and deploy; Codex owns code, DSH only frozen-package official installation.",
+  "preserved": [
+    "materials",
+    "QuickTalk model",
+    "resolution",
+    "single mode",
+    "ASR/TTS config",
+    "5090 services"
+  ],
+  "knownGaps": [
+    "Real desktop cold-open and call acceptance pending; this patch fixes RTC first-frame handover, not network connection latency."
+  ],
+  "installation": {
+    "method": "official plugin_manager; frozen package installation only by DSH",
+    "resultFile": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r1/install-result.json"
+  },
+  "snapshotCandidates": [
+    "/Users/vinson/.dsh/backups/20261201-110707-20261201-pre-aura-first-frame-r1"
+  ]
+}
