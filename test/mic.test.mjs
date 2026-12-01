@@ -193,7 +193,7 @@ class ReceiveStream {
   addTrack(track) { this.tracks.push(track); }
 }
 const requests = [];
-let rtcEpoch = 0, rtcState = 'idle';
+let rtcEpoch = 0, rtcState = 'idle', releaseRtcAudio, holdRtcAudio = false;
 const rtcRequests = [];
 
 let visualJobs = 0, finishFirstPoll, allowVisualConfig;
@@ -216,6 +216,7 @@ window.fetch = async (url, init = {}) => {
     if (action === 'offer') response = { type: 'answer', sdp: 'fixture-answer' };
     if (action === 'audio') {
       assert.equal(body.epoch, rtcEpoch);
+      if (holdRtcAudio) await new Promise(resolve => { releaseRtcAudio = resolve; });
       response.state = rtcState = 'speaking';
     }
     if (action === 'interrupt') response = { epoch: ++rtcEpoch, state: rtcState = 'idle' };
@@ -418,7 +419,12 @@ if (visualCall) {
     assert.deepEqual(player.srcObject.tracks.map(track => track.kind), ['video', 'audio']);
     assert.equal(player.muted, true);
     const caption = () => container.querySelector('[data-aura-status-bar]').textContent;
+    running = true; render(); await wait(25);
+    assert.match(caption(), /正在思考/, 'open microphone must not hide thinking');
+    holdRtcAudio = true;
     await answer(1, '第一段回答正在测试麦克风。');
+    assert.match(caption(), /正在合成语音/, 'TTS pending must not display listening');
+    holdRtcAudio = false; releaseRtcAudio(); await wait(30);
     assert.equal(player.muted, false);
     assert.match(caption(), /正在回答/);
     speak('正在测试麦克风', true); await wait(20);
@@ -434,7 +440,7 @@ if (visualCall) {
     assert.match(caption(), /正在回答/);
     rtcState = 'idle';
     await wait(440);
-    assert.match(caption(), /正在收音/);
+    assert.match(caption(), /正在收听/);
     assert.equal(player.muted, true);
     assert.equal(track.readyState, 'live');
     assert.equal(liveNode, originalNode);

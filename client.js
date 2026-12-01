@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     // Each replacement needs its own scope. A top-level const breaks the next
     // classic-script load with a global lexical redeclaration error.
-    const AURA_VERSION = '0.35.4-continuous.1-h3-r1';
+    const AURA_VERSION = '0.35.4-continuous.2-status-r1';
     diag('factory');
     /* A reload replaces this module but not the running audio graph: stop the
      * capture the previous instance left holding the microphone. */
@@ -1394,7 +1394,7 @@ registerProcessor('aura-capture', AuraCapture);`;
           headers: { 'content-type': 'application/json', 'x-aura-instance': access.token },
           body: body === undefined ? undefined : JSON.stringify(body),
         });
-        const value = await response.json();
+        const value = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(value?.error || `QuickTalk 通话请求失败（${response.status}）`);
         return value;
       }
@@ -1450,7 +1450,7 @@ registerProcessor('aura-capture', AuraCapture);`;
 
       return {
         close,
-        async speak(body, onPlaying) {
+        async speak(body, onPlaying, onStatus = () => {}) {
           const controller = new AbortController();
           reply = controller;
           const signal = AbortSignal.any([abort.signal, controller.signal, AbortSignal.timeout(240000)]);
@@ -1461,7 +1461,23 @@ registerProcessor('aura-capture', AuraCapture);`;
             video.muted = false;
             await video.play();
             signal.throwIfAborted();
-            let state = await command('audio', 'POST', { ...body, epoch }, signal);
+            onStatus('正在合成语音');
+            let uploadDone = false;
+            const upload = command('audio', 'POST', { ...body, epoch }, signal);
+            // Poll the host's actual TTS stage while its audio request is pending.
+            const monitor = (async () => {
+              while (!uploadDone && !signal.aborted) {
+                await new Promise(resolve => setTimeout(resolve, 200));
+                if (uploadDone || signal.aborted) break;
+                try {
+                  const progress = await command('state', 'GET', undefined, signal);
+                  if (!uploadDone && !signal.aborted && progress.stage) onStatus(progress.stage);
+                } catch { /* The audio request remains the error authority. */ }
+              }
+            })();
+            let state;
+            try { state = await upload; } finally { uploadDone = true; void monitor; }
+            onStatus('正在准备音画');
             let began = false;
             for (;;) {
               signal.throwIfAborted();
@@ -2474,6 +2490,10 @@ registerProcessor('aura-capture', AuraCapture);`;
                   if (generation !== speakGeneration.current) return;
                   visualEcho.current = { text: spoken, until: Infinity };
                   setTalking(true); setSingleStage('speaking'); setVisualStatus(null);
+                }, stage => {
+                  if (generation === speakGeneration.current && props.access.active()) {
+                    setVisualStatus({ state: 'preparing', stage });
+                  }
                 });
                 if (generation === speakGeneration.current) stopSpeaking({ abort: false });
                 return;
@@ -3096,6 +3116,7 @@ registerProcessor('aura-capture', AuraCapture);`;
           /* private mode */
         }
         setListening(false);
+        setTranscribing(false);
         if (modeRef.current === 'talk' && reason !== 'single-final') setSingleStage('idle');
         if (!capture) {
           diag('mic_stop_empty');
@@ -3170,6 +3191,7 @@ registerProcessor('aura-capture', AuraCapture);`;
         openingRef.current = true;
         if (!reuse) captureRef.current = null;
         setError(null);
+        setTranscribing(false);
         setHeard('');
         if (modeRef.current === 'talk') {
           if (prefsRef.current.character) { stopSpeaking({ reason: 'mic-start' }); characterControl.current?.activity(); }
@@ -3196,6 +3218,7 @@ registerProcessor('aura-capture', AuraCapture);`;
         const finishTurn = (reason) => {
           if (!current() || turn.finishing) return;
           turn.finishing = true;
+          setTranscribing(true);
           if (record) record.feed = hold;
           voiceTrace('turn_finish', { reason, ...queue?.stats() });
           diag('turn_finish', { reason });
@@ -3388,6 +3411,7 @@ registerProcessor('aura-capture', AuraCapture);`;
 
           void finalText.then(async (result) => {
             if (!current()) return;
+            setTranscribing(false);
             let accepted = !result.error;
             if (result.error) {
               diag('live_final_error', { error: String(result.error).slice(0, 160) });
@@ -3555,7 +3579,12 @@ registerProcessor('aura-capture', AuraCapture);`;
         ? ` · ${visualStatus.progress.step}/${visualStatus.progress.steps}` : '';
       const playbackBuffering = visualStatus?.stage === '音画缓冲';
       const playbackPending = visualStatus?.state === 'ready' || visualStatus?.stage === '等待音画播放器就绪';
-      const caption = quickTalkCall && talking ? '正在回答' : listening ? '正在收音' : transcribing ? '正在转写' : singleStage === 'opening' ? '正在开启麦克风'
+      const caption = callActive
+        ? talking ? '通话中 · 正在回答' : transcribing ? '通话中 · 正在识别'
+          : singleStage === 'prepare' ? '通话中 · 正在准备音画'
+          : busy || running || waiting || singleStage === 'waiting' ? '通话中 · 正在思考'
+          : listening ? '通话中 · 正在收听' : '通话中 · 正在开启麦克风'
+        : talking ? '正在回答' : transcribing ? '正在转写' : listening ? '正在收音' : singleStage === 'opening' ? '正在开启麦克风'
         : visualNotice || (talking ? '正在回答' : running || pendingTaskCount > 0 || singleStage === 'waiting' ? '等待回答'
           : prefs.character && !callActive ? `${singleStage === 'initial' ? '未开始' : '待机'} · 麦克风关闭` : heard || phase);
       const interactionBlock = !prefs.character ? '请先显示数字人' : callActive ? '请先结束通话'

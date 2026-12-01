@@ -69,7 +69,7 @@ try {
     ['respond.mp4', 'assets/runtime/short-hair/respond.mp4', 'video/mp4'],
     ['return.mp4', 'assets/runtime/short-hair/return.mp4', 'video/mp4'],
   ];
-  assert.deepEqual([...resourceRoutes.keys()].sort(), [...assets.map(([name]) => '/aura/character/' + name), '/aura/visual/media', '/aura/visual/config'].sort(),
+  assert.deepEqual([...resourceRoutes.keys()].sort(), [...assets.map(([name]) => '/aura/character/' + name), '/aura/visual/media'].sort(),
     'only approved exact resources plus scoped visual media are registered');
   for (const rejection of [401, 403]) {
     assetAdmission = rejection;

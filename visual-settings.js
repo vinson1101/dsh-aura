@@ -1,11 +1,45 @@
+import { Readable } from 'node:stream';
+
+/**
+ * A DSH `handler` route receives Node's IncomingMessage/ServerResponse. Rebuild
+ * the Fetch Request the route logic below already speaks: same method, headers,
+ * URL query and body stream, plus a signal that fires when the client hangs up.
+ */
+function fetchRequest(req, signal) {
+  const headers = {};
+  for (const [name, value] of Object.entries(req.headers)) {
+    if (typeof value === 'string') headers[name] = value;
+  }
+  const init = { method: req.method, headers, signal };
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    init.body = Readable.toWeb(req);
+    init.duplex = 'half';
+  }
+  return new Request(new URL(req.url || '/', `http://${headers.host || 'localhost'}`), init);
+}
+
+/** Write one Fetch Response back through the Node response. */
+async function sendResponse(res, response) {
+  const body = response.body ? Buffer.from(await response.arrayBuffer()) : Buffer.alloc(0);
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.end(body);
+}
+
+function sendJson(res, status, value) {
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(JSON.stringify(value));
+}
+
 /** Read-only status and explicit, owner-authenticated local enablement. No TTS or inference. */
 export function installVisualSettings(ctx, { instance, enabled, version, provider = 'latentsync', live = false }) {
   const editable = () => ctx.fiber?.entry !== undefined && ctx.get?.('configEditor') !== undefined;
   const json = (status, value) => new Response(JSON.stringify(value), {
     status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact', path: '/aura/visual/config',
+  // A DSH `resource` route is GET/HEAD only and answers anything else with an
+  // empty 405 without reading the body. This endpoint must accept POST, so it
+  // registers a raw `handler` and adapts the request inside.
+  const route = {
     async resource(request, peer) {
       if (!peer) {
         const connection = ctx.get?.('connection');
@@ -62,6 +96,21 @@ export function installVisualSettings(ctx, { instance, enabled, version, provide
       } catch (error) {
         return json(error.status || 500, { error: String(error.message || error).slice(0, 240) });
       } finally { release(); }
+    },
+  };
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact', path: '/aura/visual/config',
+    handler: async (req, res) => {
+      const controller = new AbortController();
+      const closed = () => controller.abort();
+      res.once('close', closed);
+      try {
+        const response = await route.resource(fetchRequest(req, controller.signal), undefined);
+        await sendResponse(res, response);
+      } catch {
+        if (res.headersSent) res.end();
+        else sendJson(res, 500, { error: 'Aura 配置请求失败' });
+      } finally { res.off('close', closed); }
     },
   }), 'dsh-aura: explicit local visual settings');
 }

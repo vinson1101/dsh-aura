@@ -1,9 +1,10 @@
+import { requestHandler } from './handler-fixture.mjs';
 import assert from 'node:assert/strict';
 import { installVisualSettings } from '../visual-settings.js';
 let route, denied, available = true, owner = true, writes = 0, active = 0, failure, revoke, revokeBeforeEdit;
 let current = { asr: { provider: 'existing' }, tts: { model: 'cosyvoice-v3-flash' }, visualResponse: { workDir: '/private/preserved' } };
 const entry = {};
-const ctx = { fiber: { entry }, effect: fn => fn(), webServer: { register: value => { route = value; return () => {}; } },
+const ctx = { fiber: { entry }, effect: fn => fn(), webServer: { register: value => { route = { ...value, resource: requestHandler(value.handler) }; return () => {}; } },
   get(name) {
     if (name === 'connection') return { requestRejection: () => denied };
     if (name === 'configEditor') return available ? { async edit(actual, change) {

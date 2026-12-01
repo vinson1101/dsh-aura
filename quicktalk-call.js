@@ -1,9 +1,40 @@
+import { Readable } from 'node:stream';
 import { textSegments } from './tts.js';
 import { pcmWave, validateVisualRequest } from './visual-response.js';
 
 const ROOT = '/v1/live';
 const MAX_PCM = 120 * 16000 * 2;
 const fail = (status, message) => Object.assign(new Error(message), { status });
+
+/**
+ * A DSH `handler` route receives Node's IncomingMessage/ServerResponse. Rebuild
+ * the Fetch Request the route logic below already speaks: same method, headers,
+ * URL query and body stream, plus a signal that fires when the client hangs up.
+ */
+function fetchRequest(req, signal) {
+  const headers = {};
+  for (const [name, value] of Object.entries(req.headers)) {
+    if (typeof value === 'string') headers[name] = value;
+  }
+  const init = { method: req.method, headers, signal };
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    init.body = Readable.toWeb(req);
+    init.duplex = 'half';
+  }
+  return new Request(new URL(req.url || '/', `http://${headers.host || 'localhost'}`), init);
+}
+
+/** Write one Fetch Response back through the Node response. */
+async function sendResponse(res, response) {
+  const body = response.body ? Buffer.from(await response.arrayBuffer()) : Buffer.alloc(0);
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.end(body);
+}
+
+function sendJson(res, status, value) {
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(JSON.stringify(value));
+}
 
 export function installQuickTalkCall(ctx, { instance, origin, readToken, tts }) {
   let call;
@@ -60,8 +91,11 @@ export function installQuickTalkCall(ctx, { instance, origin, readToken, tts }) 
   }
 
   ctx.effect(() => () => { if (call) void close(call).catch(() => {}); }, 'dsh-aura: continuous call lifetime');
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact', path: '/aura/quicktalk/call',
+  // A DSH `resource` route admits only GET/HEAD: every other method is answered
+  // with an empty 405 before the plugin runs and the body is never read. This
+  // endpoint takes POST/DELETE bodies, so it registers a raw `handler` (Node
+  // req/res) and adapts the request to the Fetch Request the logic below speaks.
+  const route = {
     async resource(request, peer) {
       if (!peer) {
         const connection = ctx.get?.('connection');
@@ -123,7 +157,10 @@ export function installQuickTalkCall(ctx, { instance, origin, readToken, tts }) 
         if (action === 'close') { await close(seat); return json({ state: 'closed' }); }
         if (seat.closed || !seat.remote) throw fail(409, 'QuickTalk 通话尚未连接');
         const route = '/' + seat.remote + '/' + action;
-        if (action === 'state') return json(await upstream(seat, route, 'GET', undefined, { signal: request.signal }));
+        if (action === 'state') {
+          if (seat.audio && !seat.audio.signal.aborted) return json({ epoch: seat.epoch, state: 'preparing', stage: seat.stage });
+          return json(await upstream(seat, route, 'GET', undefined, { signal: request.signal }));
+        }
         if (action === 'interrupt') {
           seat.audio?.abort();
           if (!seat.interrupting) {
@@ -143,6 +180,7 @@ export function installQuickTalkCall(ctx, { instance, origin, readToken, tts }) 
         if (seat.closed || seat.interrupting || (seat.audio && !seat.audio.signal.aborted) || seat.epoch !== epoch) throw fail(409, 'QuickTalk 通话正在切换音画');
         const controller = new AbortController();
         seat.audio = controller;
+        seat.stage = '正在合成语音';
         const signal = AbortSignal.any([request.signal, controller.signal, AbortSignal.timeout(90000)]);
         try {
           const chunks = [];
@@ -158,11 +196,29 @@ export function installQuickTalkCall(ctx, { instance, origin, readToken, tts }) 
           }
           signal.throwIfAborted();
           const wav = pcmWave(Buffer.concat(chunks, size));
+          seat.stage = '正在准备音画';
           return json(await upstream(seat, route, 'POST', wav, { epoch, signal }), 202);
         } finally { if (seat.audio === controller) seat.audio = null; }
       } catch (error) {
         return json({ error: error.status ? error.message : 'QuickTalk 连续音画服务不可用或请求已取消' }, error.status || 502);
       }
+    },
+  };
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact', path: '/aura/quicktalk/call',
+    handler: async (req, res) => {
+      const controller = new AbortController();
+      const closed = () => controller.abort();
+      res.once('close', closed);
+      try {
+        // Over HTTP there is no Peer, so the existing browser gate inside the
+        // route still runs against the rebuilt request's Host/Origin/cookie.
+        const response = await route.resource(fetchRequest(req, controller.signal), undefined);
+        await sendResponse(res, response);
+      } catch {
+        if (res.headersSent) res.end();
+        else sendJson(res, 500, { error: 'QuickTalk 连续音画服务不可用或请求已取消' });
+      } finally { res.off('close', closed); }
     },
   }), 'dsh-aura: owned QuickTalk continuous call');
 }

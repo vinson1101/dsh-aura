@@ -1,3 +1,4 @@
+import { requestHandler } from './handler-fixture.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
@@ -55,7 +56,7 @@ const callbacks = new Set();
 let resource, dispose, owner = 'fixture-owner', blockSynthesis = false, synthesisStarted;
 installQuickTalkCall({
   effect(effect) { const cleanup = effect(); if (cleanup) dispose = cleanup; },
-  webServer: { register(route) { resource = route.resource; } },
+  webServer: { register(route) { assert.equal(typeof route.handler, 'function'); resource = requestHandler(route.handler); } },
   get() { return { requestRejection: request => request.headers.get('origin') === 'http://host.test' ? 0 : 403 }; },
 }, {
   instance: { authorize(token, cancel) {
@@ -109,6 +110,7 @@ try {
   const started = new Promise(resolve => { synthesisStarted = resolve; });
   const cancelled = call('audio', { ...speech, epoch: 1 });
   await started;
+  assert.equal((await (await call('state')).json()).stage, '正在合成语音');
   assert.deepEqual(await (await call('interrupt', {})).json(), { epoch: 2, state: 'idle' });
   assert.equal((await cancelled).status, 502);
   blockSynthesis = false;
