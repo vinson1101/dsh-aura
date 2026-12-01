@@ -8,6 +8,7 @@ printf '%s start pid=%s\n' "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$$" >> "$LOG"
 SSH_ASKPASS="$DIR/askpass.sh" SSH_ASKPASS_REQUIRE=force \
 /usr/bin/ssh -N \
   -L 127.0.0.1:18765:127.0.0.1:18765 \
+  -L 127.0.0.1:18766:127.0.0.1:18766 \
   -o ExitOnForwardFailure=yes \
   -o ServerAliveInterval=15 \
   -o ServerAliveCountMax=3 \
