@@ -423,8 +423,8 @@ export function apply(ctx, config = {}) {
   const { enabled: visualEnabled, provider } = visualOptions;
   const liveUrl = visualOptions.liveUrl;
   if (visualEnabled && liveUrl) installQuickTalkCall(ctx, { instance, origin: liveUrl, readToken: readQuickTalkToken, tts: visualTts });
-  installVisualSettings(ctx, { instance, enabled: visualEnabled, provider, live: Boolean(liveUrl), version: '0.35.4-continuous.2-status-r1' });
-  void append(JSON.stringify({ stage: 'visual_backend', v: '0.35.4-continuous.2-status-r1',
+  installVisualSettings(ctx, { instance, enabled: visualEnabled, provider, live: Boolean(liveUrl), version: '0.35.4-continuous.2-first-frame-r1' });
+  void append(JSON.stringify({ stage: 'visual_backend', v: '0.35.4-continuous.2-first-frame-r1',
     at: Date.now(), enabled: visualEnabled, provider }));
   const visualApi = audioRoute(async (req, res, cancelled) => {
     res.setHeader('cache-control', 'no-store');

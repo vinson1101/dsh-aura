@@ -172,6 +172,11 @@ class WebSocketStub {
 window.WebSocket = WebSocketStub;
 
 const peers = [];
+const pendingFrames = new Map();
+if (rtcCall) {
+  window.HTMLVideoElement.prototype.requestVideoFrameCallback = function (cb) { pendingFrames.set(this, cb); return 1; };
+  window.HTMLVideoElement.prototype.cancelVideoFrameCallback = function () { pendingFrames.delete(this); };
+}
 class PeerStub extends EventTarget {
   constructor() { super(); peers.push(this); this.transceivers = []; }
   addTransceiver(kind, options) { this.transceivers.push([kind, options.direction]); }
@@ -415,6 +420,13 @@ if (visualCall) {
   if (rtcCall) {
     const player = container.querySelector('[data-aura-visual="rtc"] video');
     assert.ok(player, 'configured QuickTalk call mounts its persistent receiver');
+    assert.equal(player.parentElement.style.opacity, '0', 'receiver stays hidden before decoded first frame');
+    assert.ok(container.querySelector('[data-aura-visual="single-character"]'), 'local character covers delayed RTC connection');
+    player.dispatchEvent(new window.Event('loadeddata')); await wait(20);
+    assert.equal(player.parentElement.style.opacity, '0', 'metadata/data events cannot replace presentation readiness');
+    pendingFrames.get(player)(); await wait(20);
+    assert.equal(player.parentElement.style.opacity, '1');
+    assert.equal(container.querySelector('[data-aura-visual="single-character"]'), null, 'local fallback releases only after decoded frame');
     assert.deepEqual(peers[0].transceivers, [['video', 'recvonly'], ['audio', 'recvonly']]);
     assert.deepEqual(player.srcObject.tracks.map(track => track.kind), ['video', 'audio']);
     assert.equal(player.muted, true);

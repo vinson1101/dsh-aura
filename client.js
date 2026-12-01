@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     // Each replacement needs its own scope. A top-level const breaks the next
     // classic-script load with a global lexical redeclaration error.
-    const AURA_VERSION = '0.35.4-continuous.2-status-r1';
+    const AURA_VERSION = '0.35.4-continuous.2-first-frame-r1';
     diag('factory');
     /* A reload replaces this module but not the running audio graph: stop the
      * capture the previous instance left holding the microphone. */
@@ -2036,6 +2036,7 @@ registerProcessor('aura-capture', AuraCapture);`;
       const visualBusy = React.useRef(false);
       const visualEcho = React.useRef(null);
       const rtcVideo = React.useRef(null);
+      const [rtcVisible, setRtcVisible] = React.useState(false);
       const rtc = React.useRef(null);
       const pendingTaskIds = React.useRef(new Set());
       const [pendingTaskCount, setPendingTaskCount] = React.useState(0);
@@ -2728,17 +2729,33 @@ registerProcessor('aura-capture', AuraCapture);`;
 
 
       React.useEffect(() => {
+        setRtcVisible(false);
         if (!rtcCall || !rtcVideo.current || !props.access.active()) return;
+        const video = rtcVideo.current;
+        let disposed = false, firstFrame = 0;
+        const reveal = () => {
+          if (!disposed && props.access.active()) setRtcVisible(true);
+        };
+        // A connected peer is not a decoded picture. Keep the local layer until presentation.
+        if (video.requestVideoFrameCallback) firstFrame = video.requestVideoFrameCallback(reveal);
+        else video.addEventListener('loadeddata', reveal, { once: true });
+        const clearFrame = () => {
+          disposed = true;
+          if (firstFrame) video.cancelVideoFrameCallback?.(firstFrame);
+          video.removeEventListener('loadeddata', reveal);
+        };
         const onError = error => {
+          clearFrame(); setRtcVisible(false);
           diag('rtc_error', { reason: error?.name || 'Error' });
           setError(String(error?.message || error));
         };
         let connection;
         try { connection = createQuickTalkConnection(rtcVideo.current, props.access, onError); }
-        catch (error) { onError(error); return; }
+        catch (error) { clearFrame(); onError(error); return; }
         rtc.current = connection;
         const off = props.access.subscribe(() => connection.close());
         return () => {
+          clearFrame();
           off();
           connection.close();
           if (rtc.current === connection) rtc.current = null;
@@ -3611,16 +3628,16 @@ registerProcessor('aura-capture', AuraCapture);`;
         'div',
         { style: PANE, className: prefs.character ? 'aura-character' : undefined,
           'data-aura-phase': phase, ref: paneRef },
-        rtcCall ? h('div', { style: CHARACTER_SURROUND, 'data-aura-visual': 'rtc' },
+        rtcCall ? h('div', { key: 'rtc', style: { ...CHARACTER_SURROUND, opacity: rtcVisible ? 1 : 0 }, 'data-aura-visual': 'rtc' },
           h('video', { ref: rtcVideo, style: CHARACTER_IMAGE, autoPlay: true, playsInline: true,
-            'aria-label': 'Aura 连续通话音画' })) :
-        prefs.character && (!callActive || quickTalkCall) ? h(SingleCharacter, {
+            'aria-label': 'Aura 连续通话音画' })) : null,
+        prefs.character && (!rtcCall || !rtcVisible) && (!callActive || quickTalkCall) ? h(SingleCharacter, {
           inCall: quickTalkCall,
           stage: quickTalkCall ? visualBusy.current ? singleStage : 'listening'
             : listening ? 'listening' : visualBusy.current ? singleStage : (running || pendingTaskCount > 0) ? 'waiting' : error ? 'idle' : singleStage,
           sessionId: props.sessionId, control: characterControl,
           onInteractionError: showInteractionError,
-        }) : prefs.character ? h('div', { style: CHARACTER_SURROUND, 'data-aura-visual': 'portrait' },
+        }) : prefs.character && !rtcCall ? h('div', { style: CHARACTER_SURROUND, 'data-aura-visual': 'portrait' },
           h('img', { src: '/aura/character/short-hair.png', style: CHARACTER_IMAGE,
             width: 1113, height: 1414, alt: 'Aura 短发正面半身 · 静态', draggable: false,
             'data-aura-art': 'short-hair-static-v1',
