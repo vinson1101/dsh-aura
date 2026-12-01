@@ -409,6 +409,14 @@ if (visualCall) {
   speak('开始测试。'); await wait(20);
   assert.equal(prompts.length, 0, 'the first turn waits for capability detection without closing the microphone');
   assert.equal(track.readyState, 'live');
+  if (rtcCall) {
+    const pendingLocal = container.querySelector('[data-aura-rtc-listen]');
+    assert.ok(pendingLocal, 'new listening video must exist before config response');
+    assert.equal(pendingLocal.parentElement.style.opacity, '1', 'call intent shows local listening without RTC capability');
+    assert.equal(container.querySelector('[data-aura-visual="portrait"]'), null, 'no old portrait while config is pending');
+    assert.equal(container.querySelector('[data-aura-visual="single-character"]'), null, 'no old listening clip while config is pending');
+    assert.equal(peers.length, 0, 'local listening does not need a peer connection');
+  }
   allowVisualConfig(); await wait(25);
   assert.equal(prompts.length, 1);
   const answer = async (seq, text) => {
@@ -676,7 +684,8 @@ assert.equal(stoppedTracks, 1, 'barge-in stops old audio, not the new microphone
 const reopenedNode = liveNode;
 container.querySelector('button[aria-label="Start call"]').click();
 await new Promise(resolve => setTimeout(resolve, 20));
-assert.ok(container.querySelector('[data-aura-visual="portrait"]'));
+assert.equal(container.querySelector('[data-aura-visual="portrait"]'), null);
+assert.equal(container.querySelector('[data-aura-rtc-listen]').parentElement.style.opacity, '1', 'call listening is local even without an RTC backend');
 assert.ok(!container.querySelector('[data-aura-visual="single-character"]'));
 assert.equal(liveNode, reopenedNode, 'entering call reuses the open microphone');
 container.querySelector('button[aria-label="End call"]').click();

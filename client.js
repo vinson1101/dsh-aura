@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     // Each replacement needs its own scope. A top-level const breaks the next
     // classic-script load with a global lexical redeclaration error.
-    const AURA_VERSION = '0.35.4-continuous.2-first-frame-r2';
+    const AURA_VERSION = '0.35.4-continuous.2-first-frame-r3';
     diag('factory');
     /* A reload replaces this module but not the running audio graph: stop the
      * capture the previous instance left holding the microphone. */
@@ -3543,6 +3543,8 @@ registerProcessor('aura-capture', AuraCapture);`;
        * when you hang up, which returns to turn-taking.
        */
       const callActive = (prefs.mode || 'talk') === 'chat';
+      // Local listening follows call intent even while remote capability is unknown or unavailable.
+      const localCall = prefs.character && callActive && (!quickTalkCall || rtcCall);
       const toggleCall = React.useCallback(() => {
         if (configRequestRef.current === 'post') return;
         if (callActive) {
@@ -3628,8 +3630,8 @@ registerProcessor('aura-capture', AuraCapture);`;
         'div',
         { style: PANE, className: prefs.character ? 'aura-character' : undefined,
           'data-aura-phase': phase, ref: paneRef },
-        prefs.character && visualConfig?.live === true ? h('div', { key: 'rtc',
-          style: { ...CHARACTER_SURROUND, opacity: rtcCall ? 1 : 0 }, 'data-aura-visual': 'rtc' },
+        prefs.character && (callActive || visualConfig?.live === true) ? h('div', { key: 'rtc',
+          style: { ...CHARACTER_SURROUND, opacity: localCall ? 1 : 0 }, 'data-aura-visual': 'rtc' },
           // Preload the exact remote listening source, not the single-task character's old front clip.
           h('video', { 'data-aura-rtc-listen': true, src: '/aura/character/live-listen.mp4',
             poster: '/aura/character/live-listen-poster.jpg',
@@ -3638,13 +3640,13 @@ registerProcessor('aura-capture', AuraCapture);`;
           rtcCall ? h('div', { style: { ...CHARACTER_SURROUND, zIndex: 0, opacity: rtcVisible ? 1 : 0 } },
             h('video', { ref: rtcVideo, style: CHARACTER_IMAGE, autoPlay: true, playsInline: true,
               'aria-label': 'Aura 连续通话音画' })) : null) : null,
-        prefs.character && !rtcCall && (!callActive || quickTalkCall) ? h(SingleCharacter, {
+        prefs.character && !localCall && (!callActive || quickTalkCall) ? h(SingleCharacter, {
           inCall: quickTalkCall,
           stage: quickTalkCall ? visualBusy.current ? singleStage : 'listening'
             : listening ? 'listening' : visualBusy.current ? singleStage : (running || pendingTaskCount > 0) ? 'waiting' : error ? 'idle' : singleStage,
           sessionId: props.sessionId, control: characterControl,
           onInteractionError: showInteractionError,
-        }) : prefs.character && !rtcCall ? h('div', { style: CHARACTER_SURROUND, 'data-aura-visual': 'portrait' },
+        }) : prefs.character && !localCall ? h('div', { style: CHARACTER_SURROUND, 'data-aura-visual': 'portrait' },
           h('img', { src: '/aura/character/short-hair.png', style: CHARACTER_IMAGE,
             width: 1113, height: 1414, alt: 'Aura 短发正面半身 · 静态', draggable: false,
             'data-aura-art': 'short-hair-static-v1',
