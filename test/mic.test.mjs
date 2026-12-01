@@ -418,14 +418,21 @@ if (visualCall) {
     running = false; render(); await wait(160);
   };
   if (rtcCall) {
-    const player = container.querySelector('[data-aura-visual="rtc"] video');
+    const player = container.querySelector('[aria-label="Aura 连续通话音画"]');
     assert.ok(player, 'configured QuickTalk call mounts its persistent receiver');
     assert.equal(player.parentElement.style.opacity, '0', 'receiver stays hidden before decoded first frame');
-    assert.ok(container.querySelector('[data-aura-visual="single-character"]'), 'local character covers delayed RTC connection');
+    assert.equal(container.querySelector('[data-aura-visual="single-character"]'), null, 'old single-task clip is excluded during RTC connection');
+    const localListen = container.querySelector('[data-aura-rtc-listen]');
+    assert.equal(localListen.getAttribute('src'), '/aura/character/live-listen.mp4');
+    assert.equal(localListen.getAttribute('poster'), '/aura/character/live-listen-poster.jpg');
+    assert.equal(localListen.muted, true);
+    assert.equal(localListen.loop, true);
+    assert.equal(localListen.style.opacity, '1');
     player.dispatchEvent(new window.Event('loadeddata')); await wait(20);
     assert.equal(player.parentElement.style.opacity, '0', 'metadata/data events cannot replace presentation readiness');
     pendingFrames.get(player)(); await wait(20);
     assert.equal(player.parentElement.style.opacity, '1');
+    assert.equal(localListen.style.opacity, '0', 'same-source local clip hides only when RTC has a picture');
     assert.equal(container.querySelector('[data-aura-visual="single-character"]'), null, 'local fallback releases only after decoded frame');
     assert.deepEqual(peers[0].transceivers, [['video', 'recvonly'], ['audio', 'recvonly']]);
     assert.deepEqual(player.srcObject.tracks.map(track => track.kind), ['video', 'audio']);

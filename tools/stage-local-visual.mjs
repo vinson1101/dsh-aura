@@ -20,7 +20,7 @@ const files = ['assets/previews/短发直播测试/H3-比心/短发半身-双手
   'tools/latentsync-response.py', 'tools/stage-local-visual.mjs', 'cordis.patch.yml', 'icon.svg', 'locale/en.json', 'locale/zh.json',
   'docs/DETAIL.md', 'docs/PANEL.md', 'docs/PROVIDERS.md', 'docs/VOICES.md',
   'assets/runtime/peach/portrait.webp', 'assets/runtime/peach/motion.webp',
-  ...['side.png', 'turn.mp4', 'listen.mp4', 'respond.mp4', 'return.mp4', 'front-loop-background-matched.mp4', 'idle-side-h3-matched.mp4', 'idle-lean.mp4', 'catalog.json'].map(x => 'assets/runtime/short-hair/' + x),
+  ...['live-h3-listen-768x976.mp4', 'live-h3-listen-poster.jpg', 'side.png', 'turn.mp4', 'listen.mp4', 'respond.mp4', 'return.mp4', 'front-loop-background-matched.mp4', 'idle-side-h3-matched.mp4', 'idle-lean.mp4', 'catalog.json'].map(x => 'assets/runtime/short-hair/' + x),
   'assets/previews/短发直播测试/无声倾听/短发正面直视-参考帧.png',
   'assets/previews/短发直播测试/无声倾听/短发正面直视-十秒无声倾听.mp4',
   'assets/previews/短发直播测试/Wan讲话-背景单独校正/Wan讲话底片-定妆棚景-10秒无声.mp4',

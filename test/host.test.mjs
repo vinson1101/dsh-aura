@@ -60,6 +60,8 @@ try {
     ['wave.mp4', 'assets/previews/短发直播测试/首尾衔接预演/挥手统一棚景.mp4', 'video/mp4'],
     ['short-hair.png', 'assets/previews/短发直播测试/无声倾听/短发正面直视-参考帧.png', 'image/png'],
     ['front.mp4', 'assets/runtime/short-hair/front-loop-background-matched.mp4', 'video/mp4'],
+    ['live-listen.mp4', 'assets/runtime/short-hair/live-h3-listen-768x976.mp4', 'video/mp4'],
+    ['live-listen-poster.jpg', 'assets/runtime/short-hair/live-h3-listen-poster.jpg', 'image/jpeg'],
     ['catalog.json', 'assets/runtime/short-hair/catalog.json', 'application/json'],
     ['idle-side.mp4', 'assets/runtime/short-hair/idle-side-h3-matched.mp4', 'video/mp4'],
     ['idle-lean.mp4', 'assets/runtime/short-hair/idle-lean.mp4', 'video/mp4'],
@@ -122,6 +124,8 @@ try {
       assert.deepEqual(catalog.assets, tagged.assets, 'runtime selection preserves the reviewed source tags');
       assert.ok(catalog.assets.some(asset => asset.id === 'h3-lean' && asset.runtime.roles.includes('idle-interaction')));
       assert.deepEqual(catalog.assets.find(asset => asset.id === 'h3-heart').runtime.roles, ['manual-interaction']);
+    } else if (contentType === 'image/jpeg') {
+      assert.equal(expected.subarray(0, 3).toString('hex'), 'ffd8ff');
     } else assert.equal(expected.toString('ascii', 4, 8), 'ftyp');
     for (const headers of [{}, { range: 'bytes=3-20' }, { range: 'bytes=not-valid' }]) {
       const head = await fetch(url, { method: 'HEAD', headers });

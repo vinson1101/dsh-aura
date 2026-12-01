@@ -1,6 +1,6 @@
 {
   "name": "dsh-aura",
-  "version": "0.35.4-continuous.2-first-frame-r1",
+  "version": "0.35.4-continuous.2-first-frame-r2",
   "description": "A voice companion for DeepSeek Harness: responsive conversation and independently managed tasks, with natural interruption that leaves work running.",
   "license": "MIT",
   "author": "vinson1101",
@@ -59,7 +59,9 @@
     "assets/previews/短发直播测试/H3-比心/短发半身-双手比心.mp4",
     "assets/previews/短发直播测试/H3-逗笑对照/H3-被逗开心.mp4",
     "assets/previews/短发直播测试/首尾衔接预演/挥手统一棚景.mp4",
-    "quicktalk-call.js"
+    "quicktalk-call.js",
+    "assets/runtime/short-hair/live-h3-listen-768x976.mp4",
+    "assets/runtime/short-hair/live-h3-listen-poster.jpg"
   ],
   "dsh": {
     "bundle": {

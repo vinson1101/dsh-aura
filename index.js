@@ -49,6 +49,8 @@ const CHARACTER_ASSETS = [
 
   ['short-hair.png', './assets/previews/短发直播测试/无声倾听/短发正面直视-参考帧.png', 'image/png'],
   ['front.mp4', './assets/runtime/short-hair/front-loop-background-matched.mp4', 'video/mp4'],
+    ['live-listen.mp4', './assets/runtime/short-hair/live-h3-listen-768x976.mp4', 'video/mp4'],
+    ['live-listen-poster.jpg', './assets/runtime/short-hair/live-h3-listen-poster.jpg', 'image/jpeg'],
   ['catalog.json', './assets/runtime/short-hair/catalog.json', 'application/json'],
   ['idle-side.mp4', './assets/runtime/short-hair/idle-side-h3-matched.mp4', 'video/mp4'],
   ['idle-lean.mp4', './assets/runtime/short-hair/idle-lean.mp4', 'video/mp4'],
@@ -423,8 +425,8 @@ export function apply(ctx, config = {}) {
   const { enabled: visualEnabled, provider } = visualOptions;
   const liveUrl = visualOptions.liveUrl;
   if (visualEnabled && liveUrl) installQuickTalkCall(ctx, { instance, origin: liveUrl, readToken: readQuickTalkToken, tts: visualTts });
-  installVisualSettings(ctx, { instance, enabled: visualEnabled, provider, live: Boolean(liveUrl), version: '0.35.4-continuous.2-first-frame-r1' });
-  void append(JSON.stringify({ stage: 'visual_backend', v: '0.35.4-continuous.2-first-frame-r1',
+  installVisualSettings(ctx, { instance, enabled: visualEnabled, provider, live: Boolean(liveUrl), version: '0.35.4-continuous.2-first-frame-r2' });
+  void append(JSON.stringify({ stage: 'visual_backend', v: '0.35.4-continuous.2-first-frame-r2',
     at: Date.now(), enabled: visualEnabled, provider }));
   const visualApi = audioRoute(async (req, res, cancelled) => {
     res.setHeader('cache-control', 'no-store');

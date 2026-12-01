@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     // Each replacement needs its own scope. A top-level const breaks the next
     // classic-script load with a global lexical redeclaration error.
-    const AURA_VERSION = '0.35.4-continuous.2-first-frame-r1';
+    const AURA_VERSION = '0.35.4-continuous.2-first-frame-r2';
     diag('factory');
     /* A reload replaces this module but not the running audio graph: stop the
      * capture the previous instance left holding the microphone. */
@@ -3628,10 +3628,17 @@ registerProcessor('aura-capture', AuraCapture);`;
         'div',
         { style: PANE, className: prefs.character ? 'aura-character' : undefined,
           'data-aura-phase': phase, ref: paneRef },
-        rtcCall ? h('div', { key: 'rtc', style: { ...CHARACTER_SURROUND, opacity: rtcVisible ? 1 : 0 }, 'data-aura-visual': 'rtc' },
-          h('video', { ref: rtcVideo, style: CHARACTER_IMAGE, autoPlay: true, playsInline: true,
-            'aria-label': 'Aura 连续通话音画' })) : null,
-        prefs.character && (!rtcCall || !rtcVisible) && (!callActive || quickTalkCall) ? h(SingleCharacter, {
+        prefs.character && visualConfig?.live === true ? h('div', { key: 'rtc',
+          style: { ...CHARACTER_SURROUND, opacity: rtcCall ? 1 : 0 }, 'data-aura-visual': 'rtc' },
+          // Preload the exact remote listening source, not the single-task character's old front clip.
+          h('video', { 'data-aura-rtc-listen': true, src: '/aura/character/live-listen.mp4',
+            poster: '/aura/character/live-listen-poster.jpg',
+            style: { ...CHARACTER_IMAGE, opacity: rtcVisible && rtcCall ? 0 : 1 },
+            autoPlay: true, muted: true, loop: true, playsInline: true, preload: 'auto', 'aria-hidden': true }),
+          rtcCall ? h('div', { style: { ...CHARACTER_SURROUND, zIndex: 0, opacity: rtcVisible ? 1 : 0 } },
+            h('video', { ref: rtcVideo, style: CHARACTER_IMAGE, autoPlay: true, playsInline: true,
+              'aria-label': 'Aura 连续通话音画' })) : null) : null,
+        prefs.character && !rtcCall && (!callActive || quickTalkCall) ? h(SingleCharacter, {
           inCall: quickTalkCall,
           stage: quickTalkCall ? visualBusy.current ? singleStage : 'listening'
             : listening ? 'listening' : visualBusy.current ? singleStage : (running || pendingTaskCount > 0) ? 'waiting' : error ? 'idle' : singleStage,
