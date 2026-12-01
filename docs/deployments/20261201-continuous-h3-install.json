@@ -1,0 +1,96 @@
+{
+  "deploymentId": "aura-continuous-h3-20261201",
+  "recordedAt": "2026-12-01T09:12:26.102189+08:00",
+  "status": "deployed-awaiting-user-acceptance",
+  "上线版本": "0.35.4-continuous.1-h3-r1",
+  "上线原因": "把用户已认可的H3同底片RTC连续通话接入正式DSH，保留单句模式。",
+  "source": {
+    "repository": "https://github.com/vinson1101/dsh-aura",
+    "branch": "main",
+    "commit": "acc68006ef1880a1b8466ec6fba5e7b22abb15dc",
+    "base": "7e6e2b824c7cb9ab5a2bce727ba61afd2af19e70",
+    "trackedStatus": "clean",
+    "excludedUntracked": "node_modules symlink for existing development dependencies; artifact includes only exact ws 8.23.0 bytes",
+    "pushed": true
+  },
+  "artifact": {
+    "path": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.1-h3-r1/package",
+    "digest": "d8a10c53e02c88408df81e22c2fda3ce608437744397fb9f1af0b19fcdfd4bad",
+    "sourceDigest": "738474ba3466666f4e1ebb06f9cab11c060398c73a48b3bb0420bc699b527615",
+    "files": 62
+  },
+  "authorization": "用户明确要求先同步远端，再部署DSH供实际测试。",
+  "configuration": {
+    "single": "http://127.0.0.1:18765",
+    "continuous": "http://127.0.0.1:18766",
+    "credentials": "existing private store; unchanged",
+    "dependency": "ws 8.23.0"
+  },
+  "verification": {
+    "npmTest": "passed exit 0; includes owned-call auth/cancel/dispose and RTC client tests",
+    "isolatedHost": "62505 version exact, DeepSeek text reply and Aura panel verified",
+    "microphone": "IAB remained opening microphone; manually hung up, closed page; no real ASR acceptance claimed",
+    "remoteHealth": {
+      "ready": true,
+      "version": "quicktalk-v3",
+      "parts": true,
+      "cpuThreads": 8,
+      "engineSha256": "46d2dd557603e64e44b609935699f8ce2f24706486c931bccae3095d750ac6a8",
+      "sourceSha256": "91bfa3eeacc74f13263e0212bfe6102f1d9d58ceeb877187a89ac424ba7285bc",
+      "live": {
+        "ready": true,
+        "version": "quicktalk-live-v1",
+        "fps": 25,
+        "templateFrames": 75,
+        "sourceSha256": "6b0c7cd3c2ec290b5f280cba045f18e20bd77b7b4e931732d4f1028e234668eb",
+        "speechTemplateFrames": 253,
+        "speechTemplateFps": 25,
+        "speechSourceSha256": "a4e7995b7c7fec77a9229581d991aacba4dd5e4f78794c8fad82186f9b169916"
+      }
+    },
+    "priorMediaEvidence": "docs/deployments/20261130-live-h3-same-source.json; user accepted prototype with quality limitations",
+    "serverFixtures": "10 passed",
+    "formal": {
+      "versionEndpoint": "http://127.0.0.1:56195/aura/version",
+      "version": "0.35.4-continuous.1-h3-r1",
+      "installedFiles": 62,
+      "hashMismatches": 0,
+      "client": "new-version factory/registered/apply present in aura-diag.jsonl",
+      "backend": "enabled=true provider=quicktalk",
+      "profile": "DeepSeek default; existing ASR/TTS overrides preserved; no visualResponse override, wrapper defaults effective",
+      "realMicrophone": "pending user test"
+    }
+  },
+  "headroom": {
+    "mac": "527GiB free,41% used",
+    "remote": "prior checked90%,95GB free; no remote deployment or downloads today"
+  },
+  "tunnel": {
+    "sourceCommit": "763ba94",
+    "action": "added persistent18766 forward alongside existing18765; restarted only owned launchd tunnel",
+    "backup": "/Users/vinson/Projects/local/aura-continuous-deploy-20261201/run-tunnel.before.sh",
+    "plist": "/Users/vinson/Library/LaunchAgents/com.vinson.aura-quicktalk-tunnel.plist"
+  },
+  "rollback": {
+    "package": "/Users/vinson/Projects/local/aura-releases/0.35.4-visual.7-cue-r1/package",
+    "method": "official plugin_manager remove/install old package; preserve old configuration; no DSH/vLLM restart"
+  },
+  "knownLimitations": [
+    "User accepted source-video quality limitations remain.",
+    "Continuous reply TTS is collected before remote audio submission; not incremental streaming TTS.",
+    "Browser real microphone workflow requires user acceptance after install.",
+    "5090 needs LAN UDP media connectivity; SSH tunnel carries signaling only."
+  ],
+  "userAcceptance": "pending",
+  "installation": {
+    "manager": "official DSH plugin_manager remove/install",
+    "logs": [
+      "operation-Lc0zNP",
+      "operation-RDeHEX"
+    ],
+    "snapshot": "/Users/vinson/.dsh/backups/20261201-091301-20261201-pre-aura-0.35.4-continuous"
+  },
+  "deviations": [
+    "Live golden path of new DSH integration was not completed before installation: IAB microphone stayed opening. Deployment uses staged user acceptance; fixture tests and previous accepted live prototype are recorded separately."
+  ]
+}
