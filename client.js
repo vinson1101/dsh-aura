@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     // Each replacement needs its own scope. A top-level const breaks the next
     // classic-script load with a global lexical redeclaration error.
-    const AURA_VERSION = '0.35.4-continuous-test-r1';
+    const AURA_VERSION = '0.35.4-continuous.1-h3-r1';
     diag('factory');
     /* A reload replaces this module but not the running audio graph: stop the
      * capture the previous instance left holding the microphone. */
@@ -1376,6 +1376,132 @@ registerProcessor('aura-capture', AuraCapture);`;
       };
     }
 
+    function createQuickTalkConnection(video, access, onError) {
+      const id = crypto.randomUUID();
+      const abort = new AbortController();
+      const peer = new RTCPeerConnection({ iceServers: [] });
+      const stream = new MediaStream();
+      let reply, interrupting, offered = false, connected = false, epoch = 0;
+      video.muted = true;
+      video.srcObject = stream;
+      peer.addTransceiver('video', { direction: 'recvonly' });
+      peer.addTransceiver('audio', { direction: 'recvonly' });
+      peer.ontrack = ({ track }) => stream.addTrack(track);
+
+      async function command(action, method, body, signal = abort.signal) {
+        const response = await fetch(`/aura/quicktalk/call?action=${action}&id=${id}`, {
+          method, signal, cache: 'no-store',
+          headers: { 'content-type': 'application/json', 'x-aura-instance': access.token },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        const value = await response.json();
+        if (!response.ok) throw new Error(value?.error || `QuickTalk 通话请求失败（${response.status}）`);
+        return value;
+      }
+      function waitFor(event, ready, timeout) {
+        return new Promise((resolve, reject) => {
+          const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(timeout)]);
+          function done(error) {
+            peer.removeEventListener(event, check);
+            signal.removeEventListener('abort', cancelled);
+            if (error) reject(error); else resolve();
+          }
+          const cancelled = () => done(signal.reason);
+          function check() {
+            if (ready()) done();
+            else if (['failed', 'closed'].includes(peer.connectionState)) done(new Error('QuickTalk 音画连接失败'));
+          }
+          if (signal.aborted) { cancelled(); return; }
+          peer.addEventListener(event, check);
+          signal.addEventListener('abort', cancelled, { once: true });
+          check();
+        });
+      }
+      function close() {
+        if (abort.signal.aborted) return;
+        abort.abort();
+        reply?.abort();
+        video.muted = true;
+        video.pause();
+        video.srcObject = null;
+        peer.close();
+        if (offered) void command('close', 'DELETE', undefined, AbortSignal.timeout(15000)).catch(() => {});
+      }
+      const ready = (async () => {
+        await peer.setLocalDescription(await peer.createOffer());
+        await waitFor('icegatheringstatechange', () => peer.iceGatheringState === 'complete', 10000);
+        abort.signal.throwIfAborted();
+        offered = true;
+        const answer = await command('offer', 'POST', peer.localDescription.toJSON());
+        await peer.setRemoteDescription(answer);
+        await waitFor('connectionstatechange', () => peer.connectionState === 'connected', 14000);
+        await video.play();
+        connected = true;
+      })();
+      const failed = error => {
+        if (abort.signal.aborted) return;
+        close();
+        onError(error);
+      };
+      void ready.catch(failed);
+      peer.onconnectionstatechange = () => {
+        if (connected && peer.connectionState === 'failed') failed(new Error('QuickTalk 音画连接中断，请重新通话'));
+      };
+
+      return {
+        close,
+        async speak(body, onPlaying) {
+          const controller = new AbortController();
+          reply = controller;
+          const signal = AbortSignal.any([abort.signal, controller.signal, AbortSignal.timeout(240000)]);
+          try {
+            await ready;
+            await interrupting;
+            signal.throwIfAborted();
+            video.muted = false;
+            await video.play();
+            signal.throwIfAborted();
+            let state = await command('audio', 'POST', { ...body, epoch }, signal);
+            let began = false;
+            for (;;) {
+              signal.throwIfAborted();
+              if (state.error) throw new Error('QuickTalk 连续口型生成失败');
+              if (state.state === 'idle') break;
+              if (state.state === 'speaking' && !began) { began = true; onPlaying(); }
+              await new Promise(resolve => setTimeout(resolve, 160));
+              state = await command('state', 'GET', undefined, signal);
+            }
+            // The remote clock reports idle before the last RTP packets play.
+            await new Promise(resolve => setTimeout(resolve, 250));
+          } catch (error) {
+            if (!controller.signal.aborted && !abort.signal.aborted) {
+              failed(error);
+              throw error;
+            }
+          } finally {
+            if (reply === controller) { reply = null; video.muted = true; }
+          }
+        },
+        interrupt() {
+          if (!reply || abort.signal.aborted) return;
+          reply.abort();
+          reply = null;
+          video.muted = true;
+          if (!connected) return;
+          video.pause();
+          interrupting ??= (async () => {
+            const value = await command('interrupt', 'POST', {});
+            epoch = value.epoch;
+            // Give the remote's cleared queues time to reach the decoder.
+            await new Promise(resolve => setTimeout(resolve, 250));
+            abort.signal.throwIfAborted();
+            await video.play();
+          })().catch(failed).finally(() => { interrupting = null; });
+        },
+      };
+    }
+
+
     /** Silent front and idle layers preserve the last frame while the next clip decodes. */
     function SingleCharacter({ stage, inCall, sessionId, control, onInteractionError }) {
       const surround = React.useRef(null);
@@ -1893,6 +2019,8 @@ registerProcessor('aura-capture', AuraCapture);`;
       const visualStarted = React.useRef(0);
       const visualBusy = React.useRef(false);
       const visualEcho = React.useRef(null);
+      const rtcVideo = React.useRef(null);
+      const rtc = React.useRef(null);
       const pendingTaskIds = React.useRef(new Set());
       const [pendingTaskCount, setPendingTaskCount] = React.useState(0);
       const acceptedDispatchCalls = React.useRef(new Map());
@@ -1997,6 +2125,8 @@ registerProcessor('aura-capture', AuraCapture);`;
       const [visualConfigAvailable, setVisualConfigAvailable] = React.useState(false);
       const quickTalkCall = prefs.character && prefs.mode === 'chat' && visualConfigAvailable
         && visualConfig?.enabled && visualConfig.provider === 'quicktalk';
+      const rtcCall = quickTalkCall && visualConfig.live === true;
+      const rtcCapability = React.useRef(false);
       const callCapability = React.useRef(null);
       const isQuickTalkCall = () => prefsRef.current.character && prefsRef.current.mode === 'chat' && callCapability.current === true;
       const visualReplyMode = () => singleCharacterMode() || isQuickTalkCall();
@@ -2026,6 +2156,7 @@ registerProcessor('aura-capture', AuraCapture);`;
             || (value.reason !== undefined && typeof value.reason !== 'string')) throw new Error('配置状态响应无效，请更新 Host 后重试。');
           if (current()) {
             callCapability.current = value.enabled && value.provider === 'quicktalk';
+            rtcCapability.current = callCapability.current && value.live === true;
             setVisualConfig(value); setVisualConfigAvailable(true);
           }
         } catch (failure) {
@@ -2233,6 +2364,7 @@ registerProcessor('aura-capture', AuraCapture);`;
           taskSpeechEnabled.current = false;
           silencedThrough.current = Math.max(silencedThrough.current, observedTurn.current);
           speakGeneration.current += 1;
+          rtc.current?.interrupt();
           visualPreparation.current?.cancel(options.reason || 'explicit-stop');
           setVisualNotice(options.reason === 'silence-button' && visualBusy.current ? '已停止本次回答音画' : '');
           visualBusy.current = false;
@@ -2330,6 +2462,22 @@ registerProcessor('aura-capture', AuraCapture);`;
               visualStarted.current = Date.now();
               setPreparationSeconds(0);
               setSingleStage('prepare');
+              if (call && rtcCapability.current) {
+                const active = rtc.current;
+                if (!active) throw new Error('QuickTalk 音画连接未就绪，请重新通话');
+                visualEcho.current = { text: spoken, until: Infinity };
+                await active.speak({
+                  text: spoken, voice: replyVoice, model: replyModel,
+                  taskId: taskId || `${props.sessionId}:turn:${runSeqRef.current}`,
+                  sessionId: props.sessionId,
+                }, () => {
+                  if (generation !== speakGeneration.current) return;
+                  visualEcho.current = { text: spoken, until: Infinity };
+                  setTalking(true); setSingleStage('speaking'); setVisualStatus(null);
+                });
+                if (generation === speakGeneration.current) stopSpeaking({ abort: false });
+                return;
+              }
               if (!visualPreparation.current) visualPreparation.current = createVisualPreparation({
                 access: props.access, onStatus: setVisualStatus, diagnostic: diag,
               });
@@ -2558,6 +2706,24 @@ registerProcessor('aura-capture', AuraCapture);`;
       );
 
 
+
+      React.useEffect(() => {
+        if (!rtcCall || !rtcVideo.current || !props.access.active()) return;
+        const onError = error => {
+          diag('rtc_error', { reason: error?.name || 'Error' });
+          setError(String(error?.message || error));
+        };
+        let connection;
+        try { connection = createQuickTalkConnection(rtcVideo.current, props.access, onError); }
+        catch (error) { onError(error); return; }
+        rtc.current = connection;
+        const off = props.access.subscribe(() => connection.close());
+        return () => {
+          off();
+          connection.close();
+          if (rtc.current === connection) rtc.current = null;
+        };
+      }, [rtcCall, props.access]);
 
       React.useEffect(() => {
         if (visualBusy.current && (!prefs.character || visualBusy.current !== prefs.mode
@@ -3339,6 +3505,7 @@ registerProcessor('aura-capture', AuraCapture);`;
       const toggleCall = React.useCallback(() => {
         if (configRequestRef.current === 'post') return;
         if (callActive) {
+          rtc.current?.close();
           choose({ mode: 'talk' });
           setSingleStage('idle');
           stopCapture();
@@ -3415,6 +3582,9 @@ registerProcessor('aura-capture', AuraCapture);`;
         'div',
         { style: PANE, className: prefs.character ? 'aura-character' : undefined,
           'data-aura-phase': phase, ref: paneRef },
+        rtcCall ? h('div', { style: CHARACTER_SURROUND, 'data-aura-visual': 'rtc' },
+          h('video', { ref: rtcVideo, style: CHARACTER_IMAGE, autoPlay: true, playsInline: true,
+            'aria-label': 'Aura 连续通话音画' })) :
         prefs.character && (!callActive || quickTalkCall) ? h(SingleCharacter, {
           inCall: quickTalkCall,
           stage: quickTalkCall ? visualBusy.current ? singleStage : 'listening'

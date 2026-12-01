@@ -20,6 +20,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const source = fs.readFileSync(path.join(here, '..', 'client.js'), 'utf8');
 const continuous = process.env.AURA_TEST_CONTINUOUS === '1';
 const visualCall = continuous && process.env.AURA_TEST_VISUAL === '1';
+const rtcCall = visualCall && process.env.AURA_TEST_RTC === '1';
 
 /* ---- DOM + audio seams -------------------------------------------------- */
 
@@ -170,7 +171,31 @@ class WebSocketStub {
 }
 window.WebSocket = WebSocketStub;
 
+const peers = [];
+class PeerStub extends EventTarget {
+  constructor() { super(); peers.push(this); this.transceivers = []; }
+  addTransceiver(kind, options) { this.transceivers.push([kind, options.direction]); }
+  async createOffer() { return { type: 'offer', sdp: 'fixture-offer' }; }
+  async setLocalDescription(offer) {
+    this.localDescription = { toJSON: () => offer };
+    this.iceGatheringState = 'complete';
+  }
+  async setRemoteDescription(answer) {
+    assert.equal(answer.sdp, 'fixture-answer');
+    this.ontrack({ track: { kind: 'video' } });
+    this.ontrack({ track: { kind: 'audio' } });
+    this.connectionState = 'connected';
+  }
+  close() { this.connectionState = 'closed'; }
+}
+class ReceiveStream {
+  tracks = [];
+  addTrack(track) { this.tracks.push(track); }
+}
 const requests = [];
+let rtcEpoch = 0, rtcState = 'idle';
+const rtcRequests = [];
+
 let visualJobs = 0, finishFirstPoll, allowVisualConfig;
 const visualConfigReady = visualCall ? new Promise(resolve => { allowVisualConfig = resolve; }) : null;
 window.fetch = async (url, init = {}) => {
@@ -178,8 +203,23 @@ window.fetch = async (url, init = {}) => {
   if (url === '/aura/visual/config') {
     if (visualConfigReady) await visualConfigReady;
     return { ok: true, status: 200, async json() {
-      return { version: 'test', enabled: true, editable: true, provider: visualCall ? 'quicktalk' : 'latentsync' };
+      return { version: 'test', enabled: true, editable: true, provider: visualCall ? 'quicktalk' : 'latentsync', live: rtcCall };
     } };
+  }
+  if (rtcCall && url.startsWith('/aura/quicktalk/call?')) {
+    const params = new URL(url, 'http://host.test').searchParams;
+    const action = params.get('action');
+    const body = init.body === undefined ? undefined : JSON.parse(init.body);
+    assert.equal(init.headers['x-aura-instance'], 'test-instance-1');
+    rtcRequests.push({ action, id: params.get('id'), body });
+    let response = { epoch: rtcEpoch, state: rtcState };
+    if (action === 'offer') response = { type: 'answer', sdp: 'fixture-answer' };
+    if (action === 'audio') {
+      assert.equal(body.epoch, rtcEpoch);
+      response.state = rtcState = 'speaking';
+    }
+    if (action === 'interrupt') response = { epoch: ++rtcEpoch, state: rtcState = 'idle' };
+    return { ok: true, async json() { return response; } };
   }
   if (url === '/aura/visual' && init.method === 'POST') {
     if (visualCall) {
@@ -232,6 +272,8 @@ const globals = {
   HTMLElement: window.HTMLElement,
   ResizeObserver: ResizeObserverStub,
   AudioWorkletNode: AudioWorkletNodeStub,
+  RTCPeerConnection: PeerStub,
+  MediaStream: ReceiveStream,
   URL: window.URL,
   Blob: window.Blob,
   WebSocket: withInstanceSocket(WebSocketStub),
@@ -363,62 +405,103 @@ if (visualCall) {
   assert.equal(track.readyState, 'live');
   allowVisualConfig(); await wait(25);
   assert.equal(prompts.length, 1);
-  const character = container.querySelector('[data-aura-visual="single-character"]');
-  const front = character.querySelector('video');
-  const player = character.querySelector('[data-aura-reply-player]');
   const answer = async (seq, text) => {
     running = true; render(); await wait(25);
     entries.push({ type: 'event', event: { type: 'assistant/message', seq, data: { turn: seq,
       message: { content: [{ type: 'text', text }] } } } });
     running = false; render(); await wait(160);
   };
-  const play = () => { player.oncanplaythrough(); player.onplaying(); };
-  const resumeFront = () => { front.onloadeddata(); front.onplaying(); };
-  const deleted = id => requests.some(r => r.url === `/aura/visual?id=${id}` && r.init.method === 'DELETE');
-  assert.equal(front.getAttribute('src'), '/aura/character/front.mp4');
-  resumeFront();
+  if (rtcCall) {
+    const player = container.querySelector('[data-aura-visual="rtc"] video');
+    assert.ok(player, 'configured QuickTalk call mounts its persistent receiver');
+    assert.deepEqual(peers[0].transceivers, [['video', 'recvonly'], ['audio', 'recvonly']]);
+    assert.deepEqual(player.srcObject.tracks.map(track => track.kind), ['video', 'audio']);
+    assert.equal(player.muted, true);
+    const caption = () => container.querySelector('[data-aura-status-bar]').textContent;
+    await answer(1, '第一段回答正在测试麦克风。');
+    assert.equal(player.muted, false);
+    assert.match(caption(), /正在回答/);
+    speak('正在测试麦克风', true); await wait(20);
+    assert.equal(rtcEpoch, 0, 'speaker echo cannot interrupt the stream');
+    speak('切换到下一个问题。', true);
+    assert.equal(player.muted, true, 'barge-in immediately mutes remote audio');
+    assert.equal(pausedVideos.at(-1), player, 'barge-in immediately pauses remote video');
+    assert.equal(rtcEpoch, 1);
+    speak('切换到下一个问题。'); await wait(20);
+    await answer(2, '第二段回答在同一条连接上播放。');
+    await wait(160);
+    assert.equal(player.muted, false);
+    assert.match(caption(), /正在回答/);
+    rtcState = 'idle';
+    await wait(440);
+    assert.match(caption(), /正在收音/);
+    assert.equal(player.muted, true);
+    assert.equal(track.readyState, 'live');
+    assert.equal(liveNode, originalNode);
+    assert.equal(mediaCount, 1);
+    assert.equal(peers.length, 1);
+    assert.equal(new Set(rtcRequests.map(request => request.id)).size, 1);
+    assert.deepEqual(rtcRequests.filter(request => request.action === 'audio').map(request => request.body.epoch), [0, 1]);
+    assert.ok(!requests.some(request => ['/aura/tts', '/aura/visual'].includes(request.url)));
+    container.querySelector('[aria-label="End call"]').click(); await wait(20);
+    assert.equal(stoppedTracks, 1);
+    assert.equal(peers[0].connectionState, 'closed');
+    assert.equal(rtcRequests.at(-1).action, 'close');
+    assert.equal(container.querySelector('[data-aura-state]').dataset.auraClip, 'side');
+    root.unmount();
+    console.log('mic.test.mjs: persistent RTC tracks, echo, barge-in, next reply, natural return and hangup ok');
+  } else {
+    const character = container.querySelector('[data-aura-visual="single-character"]');
+    const front = character.querySelector('video');
+    const player = character.querySelector('[data-aura-reply-player]');
+    const play = () => { player.oncanplaythrough(); player.onplaying(); };
+    const resumeFront = () => { front.onloadeddata(); front.onplaying(); };
+    const deleted = id => requests.some(r => r.url === `/aura/visual?id=${id}` && r.init.method === 'DELETE');
+    assert.equal(front.getAttribute('src'), '/aura/character/front.mp4');
+    resumeFront();
 
-  await answer(1, '正在生成的第一轮。');
-  assert.equal(character.dataset.auraState, 'prepare');
-  await wait(270); assert.equal(typeof finishFirstPoll, 'function');
-  speak('换个问题。', true); await wait(20);
-  assert.equal(character.dataset.auraState, 'listening');
-  assert.ok(deleted('call-job-1'));
-  finishFirstPoll(); await wait(20);
-  assert.equal(player.getAttribute('src'), null, 'a late ready result cannot reappear');
+    await answer(1, '正在生成的第一轮。');
+    assert.equal(character.dataset.auraState, 'prepare');
+    await wait(270); assert.equal(typeof finishFirstPoll, 'function');
+    speak('换个问题。', true); await wait(20);
+    assert.equal(character.dataset.auraState, 'listening');
+    assert.ok(deleted('call-job-1'));
+    finishFirstPoll(); await wait(20);
+    assert.equal(player.getAttribute('src'), null, 'a late ready result cannot reappear');
 
-  speak('换个问题。'); await wait(20); await answer(2, '我们现在检查麦克风和背景声。');
-  play(); await wait(20);
-  assert.equal(character.dataset.auraState, 'speaking');
-  assert.equal(player.muted, false);
-  speak('检查麦克风', true); await wait(20);
-  assert.equal(character.dataset.auraState, 'speaking', 'speaker echo does not interrupt the AV');
-  const latePlaying = player.onplaying;
-  speak('请继续下一个话题。', true);
-  assert.equal(player.muted, true, 'non-echo ASR partial silences the muxed audio immediately');
-  assert.equal(pausedVideos.at(-1), player, 'the same interruption pauses the video');
-  latePlaying(); await wait(20); resumeFront();
-  assert.ok(deleted('call-job-2'));
-  assert.equal(player.getAttribute('src'), null);
-  assert.equal(character.dataset.auraClip, 'front');
-  assert.equal(character.dataset.auraState, 'listening');
+    speak('换个问题。'); await wait(20); await answer(2, '我们现在检查麦克风和背景声。');
+    play(); await wait(20);
+    assert.equal(character.dataset.auraState, 'speaking');
+    assert.equal(player.muted, false);
+    speak('检查麦克风', true); await wait(20);
+    assert.equal(character.dataset.auraState, 'speaking', 'speaker echo does not interrupt the AV');
+    const latePlaying = player.onplaying;
+    speak('请继续下一个话题。', true);
+    assert.equal(player.muted, true, 'non-echo ASR partial silences the muxed audio immediately');
+    assert.equal(pausedVideos.at(-1), player, 'the same interruption pauses the video');
+    latePlaying(); await wait(20); resumeFront();
+    assert.ok(deleted('call-job-2'));
+    assert.equal(player.getAttribute('src'), null);
+    assert.equal(character.dataset.auraClip, 'front');
+    assert.equal(character.dataset.auraState, 'listening');
 
-  speak('请继续下一个话题。'); await wait(20); await answer(3, '第三轮回复自然收尾。');
-  play(); await wait(20); player.onended(); await wait(530); resumeFront();
-  assert.equal(character.dataset.auraClip, 'front');
-  assert.equal(character.dataset.auraState, 'listening');
-  assert.ok(deleted('call-job-3'));
-  assert.equal(prompts.length, 3);
-  assert.equal(requests.filter(r => r.url === '/aura/tts').length, 0, 'the video owns the only answer audio');
-  assert.equal(track.readyState, 'live');
-  assert.equal(liveNode, originalNode);
-  assert.equal(mediaCount, 1);
-  assert.equal(stoppedTracks, 0);
-  container.querySelector('[aria-label="End call"]').click(); await wait(20);
-  assert.equal(stoppedTracks, 1);
-  assert.equal(container.querySelector('[data-aura-state]').dataset.auraClip, 'side');
-  root.unmount();
-  console.log('mic.test.mjs: QuickTalk call AV, stale render, echo, barge-in and natural return ok');
+    speak('请继续下一个话题。'); await wait(20); await answer(3, '第三轮回复自然收尾。');
+    play(); await wait(20); player.onended(); await wait(530); resumeFront();
+    assert.equal(character.dataset.auraClip, 'front');
+    assert.equal(character.dataset.auraState, 'listening');
+    assert.ok(deleted('call-job-3'));
+    assert.equal(prompts.length, 3);
+    assert.equal(requests.filter(r => r.url === '/aura/tts').length, 0, 'the video owns the only answer audio');
+    assert.equal(track.readyState, 'live');
+    assert.equal(liveNode, originalNode);
+    assert.equal(mediaCount, 1);
+    assert.equal(stoppedTracks, 0);
+    container.querySelector('[aria-label="End call"]').click(); await wait(20);
+    assert.equal(stoppedTracks, 1);
+    assert.equal(container.querySelector('[data-aura-state]').dataset.auraClip, 'side');
+    root.unmount();
+    console.log('mic.test.mjs: QuickTalk call AV, stale render, echo, barge-in and natural return ok');
+  }
 } else if (continuous) {
   const originalNode = liveNode;
   for (let round = 0; round < 10; round++) {

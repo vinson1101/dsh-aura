@@ -27,6 +27,7 @@ import { installTaskLayer } from './tasks.js';
 import { installInstance } from './instance.js';
 import { installTaskSpeech } from './task-speech.js';
 import { createVisualResponse, visualConfig } from './visual-response.js';
+import { installQuickTalkCall } from './quicktalk-call.js';
 import { installVisualSettings } from './visual-settings.js';
 
 export const inject = ['webServer', 'commands', 'subagents', 'tools', 'systemPrompt', 'agents'];
@@ -404,23 +405,26 @@ export function apply(ctx, config = {}) {
   }
   const tts = createTts(config.tts || {}, readKey);
   const visualOptions = visualConfig(config.visualResponse || {});
+  async function readQuickTalkToken() {
+    if (process.env.AURA_QUICKTALK_TOKEN) return process.env.AURA_QUICKTALK_TOKEN;
+    try { return parseEnvFile(await readFile(path.join(dshHome(), 'aura-secrets.env'), 'utf8')).AURA_QUICKTALK_TOKEN; }
+    catch { return undefined; }
+  }
+  const visualTts = createTts({ ...(config.tts || {}), sampleRate: 16000 }, readKey);
   const visual = createVisualResponse({
-    config: visualOptions, instance,
-    async readQuickTalkToken() {
-      if (process.env.AURA_QUICKTALK_TOKEN) return process.env.AURA_QUICKTALK_TOKEN;
-      try { return parseEnvFile(await readFile(path.join(dshHome(), 'aura-secrets.env'), 'utf8')).AURA_QUICKTALK_TOKEN; }
-      catch { return undefined; }
-    },
+    config: visualOptions, instance, readQuickTalkToken,
     // This independent buffered path fixes PCM's actual format, without changing
     // ordinary streaming TTS or any current browser voice/model preference.
-    tts: createTts({ ...(config.tts || {}), sampleRate: 16000 }, readKey),
+    tts: visualTts,
     connection: () => ctx.get?.('connection'),
     diagnostic: value => append(JSON.stringify({ at: new Date().toISOString(), ...value })),
   });
   ctx.effect(() => () => { void visual.dispose(); }, 'dsh-aura: local visual lifecycle');
   const { enabled: visualEnabled, provider } = visualOptions;
-  installVisualSettings(ctx, { instance, enabled: visualEnabled, provider, version: '0.35.4-continuous-test-r1' });
-  void append(JSON.stringify({ stage: 'visual_backend', v: '0.35.4-continuous-test-r1',
+  const liveUrl = visualOptions.liveUrl;
+  if (visualEnabled && liveUrl) installQuickTalkCall(ctx, { instance, origin: liveUrl, readToken: readQuickTalkToken, tts: visualTts });
+  installVisualSettings(ctx, { instance, enabled: visualEnabled, provider, live: Boolean(liveUrl), version: '0.35.4-continuous.1-h3-r1' });
+  void append(JSON.stringify({ stage: 'visual_backend', v: '0.35.4-continuous.1-h3-r1',
     at: Date.now(), enabled: visualEnabled, provider }));
   const visualApi = audioRoute(async (req, res, cancelled) => {
     res.setHeader('cache-control', 'no-store');

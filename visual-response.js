@@ -59,6 +59,16 @@ export function visualConfig(input = {}, env = process.env) {
       throw new Error('QuickTalk requires a configured HTTPS or local HTTP origin');
     }
     result.remoteUrl = url.origin;
+    const live = input.liveUrl ?? env.AURA_QUICKTALK_LIVE_URL;
+    if (live !== undefined) {
+      let endpoint;
+      try { endpoint = new URL(live); } catch {}
+      if (!endpoint || endpoint.username || endpoint.password || endpoint.pathname !== '/' || endpoint.search || endpoint.hash
+        || endpoint.protocol !== 'http:' || !['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname)) {
+        throw new Error('QuickTalk live service requires a configured local HTTP origin');
+      }
+      result.liveUrl = endpoint.origin;
+    }
     if (input.quickTalkStreaming !== undefined && typeof input.quickTalkStreaming !== 'boolean') {
       throw new Error('visualResponse.quickTalkStreaming must be boolean');
     }
