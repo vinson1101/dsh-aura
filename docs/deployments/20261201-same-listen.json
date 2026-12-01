@@ -1,0 +1,58 @@
+{
+  "deploymentId": "aura-same-listen-20261201",
+  "recordedAt": "2026-12-01T11:19:46.810337+08:00",
+  "status": "deployed-user-test-pending",
+  "上线版本": "0.35.4-continuous.2-first-frame-r2",
+  "上线原因": "连接阶段复用单句旧聆听，接通RTC后切成新版，人物背景构图产生差异。",
+  "source": {
+    "repository": "/Users/vinson/Projects/local/dsh-aura-continuous-stream-20261130",
+    "branch": "codex/continuous-stream-test",
+    "commit": "2944cd34c6530349fc467919ec163d85c40640cd",
+    "base": "7085b56",
+    "trackedStatus": "clean",
+    "excluded": "untracked node_modules development symlink"
+  },
+  "artifact": {
+    "path": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r2/package",
+    "sha256": "ded610973aad768af98f34e1187b3008caee86369992f183fbc38ba47bb690c7",
+    "files": 64,
+    "dependency": "ws 8.23.0"
+  },
+  "configuration": {
+    "single": "http://127.0.0.1:18765",
+    "continuous": "http://127.0.0.1:18766",
+    "existingOverrides": "preserved"
+  },
+  "verification": {
+    "npmTest": "passed exit0",
+    "workflow": "controlled RTC client fixture: same-source local clip during delayed connection, no old SingleCharacter, decoded frame handover, reply/interruption/hangup; host authenticated media and Range checks passed",
+    "remoteHealth": "ready, 25fps,75 listening frames; local SHA256 matches remote sourceSha256",
+    "listeningSha256": "6b0c7cd3c2ec290b5f280cba045f18e20bd77b7b4e931732d4f1028e234668eb",
+    "realDesktop": "pending user acceptance; no real microphone call placed this turn",
+    "installed": {
+      "version": "0.35.4-continuous.2-first-frame-r2",
+      "files": 64,
+      "digestMatches": true,
+      "mismatches": [],
+      "realpath": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r2/package"
+    }
+  },
+  "changes": [
+    "preload exact remote listening source locally",
+    "extract first-frame JPEG poster from same existing video",
+    "retain RTC presentation readiness handover",
+    "preserve single mode"
+  ],
+  "headroom": "Mac524GiBfree41%used; no remote changes",
+  "rollback": {
+    "package": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r1/package",
+    "method": "official manager remove/install"
+  },
+  "authorization": "Continue user-authorized correction and deployment; DSH only official frozen artifact installation, no development",
+  "knownGaps": [
+    "Source video quality unchanged",
+    "Local and RTC playback phase may differ; identical source does not guarantee frame-exact transition",
+    "Real desktop acceptance pending"
+  ],
+  "installationResult": "/Users/vinson/Projects/local/aura-releases/0.35.4-continuous.2-first-frame-r2/install-result.json"
+}
